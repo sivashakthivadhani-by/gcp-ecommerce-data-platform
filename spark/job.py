@@ -15,7 +15,7 @@ import argparse
 import base64
 import json
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 
 from google.cloud import storage
 from pyspark.sql import DataFrame, SparkSession
@@ -67,7 +67,7 @@ class Job:
         self.spark, self.args = spark, args
         self.gcs = storage.Client()
         self.contracts = {s: load_contract(".", s) for s in ("orders", "order_items", "customers", "products", "fx_rates")}
-        self.summary: dict = {"run_id": args.run_id, "sources": {}, "added_columns": {}}
+        self.summary: dict = {"run_id": args.run_id, "sources": {}, "added_columns": {}, "loaded": []}
         self.rejected: list[tuple[str, DataFrame]] = []
 
     # --- reading -------------------------------------------------------------
@@ -110,25 +110,15 @@ class Job:
         return self.check(source, frame)
 
     def read_orders(self) -> DataFrame | None:
-        """Pages of every published window that starts inside the requested range."""
-        if not self.args.orders_start:
-            return None
-        start, end = (datetime.fromisoformat(v) for v in (self.args.orders_start, self.args.orders_end))
+        """Pages listed in the manifest of each published window of this run."""
         pages, runs = [], []
-        for offset in range((end.date() - start.date()).days + 1):
-            day = start.date() + timedelta(days=offset)
-            for name in self.blobs(self.args.raw_bucket, f"orders/window={day:%Y%m%d}"):
-                if not name.endswith("/_SUCCESS"):
-                    continue
-                folder = name.rsplit("/", 1)[0]
-                lower = datetime.strptime(re.search(r"window=(\d{8}T\d{6})", folder)[1], "%Y%m%dT%H%M%S")
-                if not start <= lower.replace(tzinfo=timezone.utc) < end:
-                    continue
-                manifest = json.loads(self.gcs.bucket(self.args.raw_bucket).blob(f"{folder}/manifest.json").download_as_bytes())
-                pages += [f"gs://{self.args.raw_bucket}/{p['name']}" for p in manifest["pages"]]
-                runs.append((manifest["attempt"], manifest["run_id"]))
+        for window in self.args.orders_windows:
+            manifest = json.loads(
+                self.gcs.bucket(self.args.raw_bucket).blob(f"orders/{window}/manifest.json").download_as_bytes()
+            )
+            pages += [f"gs://{self.args.raw_bucket}/{p['name']}" for p in manifest["pages"] if p["records"]]
+            runs.append((manifest["attempt"], manifest["run_id"]))
         if not pages:
-            log("no published order windows in range", start=str(start), end=str(end))
             return None
 
         columns = [c["name"] for c in self.contracts["orders"].columns]
@@ -144,7 +134,7 @@ class Job:
             .join(F.broadcast(attempts), "attempt", "left")
             .drop("attempt")
         )
-        good = self.check("orders", frame)
+        good = tx.apply_deletions(self.check("orders", frame), self.deletions, drop=False)
         return (
             tx.tokenize(good, self.token_key)
             .withColumn("order_total", F.col("order_total").cast(tx.MONEY))
@@ -238,7 +228,20 @@ class Job:
     def load(self, frame: DataFrame, dataset: str, name: str) -> None:
         table = f"{self.args.project}.{dataset}.{name}_{self.args.suffix}"
         frame.write.format("bigquery").option("table", table).option("writeMethod", "direct").mode("overwrite").save()
+        self.summary["loaded"].append(name)
         log("loaded", table=table)
+
+    @property
+    def deletions(self) -> DataFrame:
+        if not hasattr(self, "_deletions"):
+            self._deletions = (
+                self.spark.read.format("bigquery")
+                .option("table", f"{self.args.project}.ops.deletion_requests")
+                .load()
+                .select("customer_id", "replacement_token")
+                .cache()
+            )
+        return self._deletions
 
     @property
     def token_key(self) -> str:
@@ -273,7 +276,7 @@ class Job:
         # Dimensions and reference data
         vault = None
         if customers is not None:
-            customers = tx.dedupe_latest(customers, ["customer_id"])
+            customers = tx.apply_deletions(tx.dedupe_latest(customers, ["customer_id"]), self.deletions, drop=True)
             tokenized = tx.tokenize(customers, self.token_key)
             contact = customers.select("customer_id", F.col("customer_id").alias("id"), "name", "email", "phone", "address", "updated_at")
             vault = tx.tokenize(contact, self.token_key).withColumnRenamed("id", "customer_id")  # keeps both
@@ -350,14 +353,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run-id", "project", "raw-bucket", "processed-bucket", "quarantine-bucket", "system-bucket", "token-secret"):
         parser.add_argument(f"--{name}", required=True)
-    parser.add_argument("--orders-start", help="ISO time; process order windows from here")
-    parser.add_argument("--orders-end")
+    parser.add_argument("--orders-windows", default="", help="comma separated window=<start>_<end> folders")
     parser.add_argument("--item-dates", default="")
     parser.add_argument("--fx-dates", default="")
     parser.add_argument("--customers-date")
     parser.add_argument("--products-date")
     parser.add_argument("--threshold", type=float, help="override the contracts' quarantine threshold")
     args = parser.parse_args(argv)
+    args.orders_windows = [w for w in args.orders_windows.split(",") if w]
     args.item_dates = [d for d in args.item_dates.split(",") if d]
     args.fx_dates = [d for d in args.fx_dates.split(",") if d]
     args.suffix = re.sub(r"[^A-Za-z0-9]", "_", args.run_id)
@@ -370,10 +373,13 @@ def main() -> None:
         SparkSession.builder.appName(f"process-{args.run_id}")
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.ansi.enabled", "false")
-        .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+        # Upper case: the BigQuery connector also reads this setting and is case sensitive.
+        .config("spark.sql.sources.partitionOverwriteMode", "DYNAMIC")
         .config("spark.sql.adaptive.enabled", "true")
         .config("spark.sql.adaptive.skewJoin.enabled", "true")
         .config("spark.sql.shuffle.partitions", "32")
+        # Standard UTC timestamps, readable by BigQuery and pyarrow alike.
+        .config("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")
         .getOrCreate()
     )
     log("run started", run_id=args.run_id)
