@@ -2,6 +2,7 @@
 
 A data platform that ingests e-commerce data from an unreliable REST API and from late, changing files, processes it with Spark, orchestrates it with Airflow and serves governed data in BigQuery. The unreliable source systems are part of the project, so every failure can be reproduced on demand. All data is synthetic.
 
+- [Analysis (PowerPoint)](docs/analysis.pptx)
 - [Runbook](docs/runbook.md)
 - [Data contracts](contracts/)
 - [Scenario evidence](docs/evidence/) and [scenario scripts](scripts/scenarios/)
@@ -226,4 +227,4 @@ Measured usage for reference, as of 30 December about 10:40 UTC: 24 Dataproc bat
 | `contracts/` | One data contract per source |
 | `tests/` | Unit tests |
 | `scripts/` | Deploy, data load, teardown and one script per scenario |
-| `docs/` | Runbook and evidence |
+| `docs/` | Analysis deck, runbook and evidence |

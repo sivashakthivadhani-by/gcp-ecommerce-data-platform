@@ -136,31 +136,35 @@ resource "google_monitoring_dashboard" "platform" {
           { title = "Rows processed", metric = "rows_processed", resource = "global", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
           { title = "Rows quarantined", metric = "rows_quarantined", resource = "global", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
           { title = "Orders API errors and 429s", metric = "orders_api_rejections", resource = "cloud_run_revision", aligner = "ALIGN_SUM", reducer = "REDUCE_SUM", group = ["metric.label.status"] },
-          ] : {
-          xPos   = (i % 2) * 6
-          yPos   = floor(i / 2) * 4
-          width  = 6
-          height = 4
-          widget = {
-            title = chart.title
-            xyChart = {
-              dataSets = [{
-                plotType = "LINE"
-                timeSeriesQuery = {
-                  timeSeriesFilter = {
-                    filter = "metric.type=\"logging.googleapis.com/user/${chart.metric}\" AND resource.type=\"${chart.resource}\""
-                    aggregation = {
-                      alignmentPeriod    = "300s"
-                      perSeriesAligner   = chart.aligner
-                      crossSeriesReducer = chart.reducer
-                      groupByFields      = chart.group
+          ] : merge(
+          # The API drops zero positions and empty lists, so omit them to avoid endless drift.
+          { for axis, value in { xPos = (i % 2) * 6, yPos = floor(i / 2) * 4 } : axis => value if value != 0 },
+          {
+            width  = 6
+            height = 4
+            widget = {
+              title = chart.title
+              xyChart = {
+                dataSets = [{
+                  plotType   = "LINE"
+                  targetAxis = "Y1"
+                  timeSeriesQuery = {
+                    timeSeriesFilter = {
+                      filter = "metric.type=\"logging.googleapis.com/user/${chart.metric}\" AND resource.type=\"${chart.resource}\""
+                      aggregation = merge(
+                        {
+                          alignmentPeriod    = "300s"
+                          perSeriesAligner   = chart.aligner
+                          crossSeriesReducer = chart.reducer
+                        },
+                        { for key, fields in { groupByFields = chart.group } : key => fields if length(fields) > 0 }
+                      )
                     }
                   }
-                }
-              }]
+                }]
+              }
             }
-          }
-        }
+        })
       ]
     }
   })
