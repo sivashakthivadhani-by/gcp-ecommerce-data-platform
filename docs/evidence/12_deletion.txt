@@ -1,0 +1,70 @@
+
+=== before: CUST-7777
++-------------+------------------------------------------------------------------+---------------------+
+| customer_id |                          customer_token                          |     updated_at      |
++-------------+------------------------------------------------------------------+---------------------+
+| CUST-7777   | 0294d616014ccc34e32beb5663ad5d0f35d07f3e9fed544f2e17db42006dade4 | 2026-10-31 00:00:00 |
++-------------+------------------------------------------------------------------+---------------------+
++---------------+
+| orders_linked |
++---------------+
+|             6 |
++---------------+
+
+=== pause processing and wait until it is idle, so nothing rewrites files meanwhile
+
+=== run the deletion job
+Execution [customer-deletion-nls5z] has successfully completed.
+
+=== evidence record
++---------------------------------------------+-------------------+----------+---------------------+
+|                    layer                    |      action       | affected |    completed_at     |
++---------------------------------------------+-------------------+----------+---------------------+
+| pii_vault.customer                          | deleted           |        1 | 2026-12-30 10:15:20 |
+| curated.dim_customer                        | re-keyed          |        1 | 2026-12-30 10:15:23 |
+| curated.fact_orders                         | re-keyed          |        6 | 2026-12-30 10:15:25 |
+| marts.frequent_customers                    | re-keyed          |        0 | 2026-12-30 10:15:27 |
+| staging.customers_manual_test_2             | re-keyed          |        1 | 2026-12-30 10:15:30 |
+| staging.customers_p_20261230064048_d72a58   | re-keyed          |        1 | 2026-12-30 10:15:32 |
+| staging.customers_p_20261230065207_cb97d4   | re-keyed          |        1 | 2026-12-30 10:15:35 |
+| staging.customers_p_20261230071514_dc9377   | re-keyed          |        1 | 2026-12-30 10:15:37 |
+| staging.customers_p_20261230073200_5bd8a7   | re-keyed          |        1 | 2026-12-30 10:15:39 |
+| staging.customers_p_20261230084511_ea6832   | re-keyed          |        1 | 2026-12-30 10:15:42 |
+| staging.order_facts_manual_test_2           | re-keyed          |        0 | 2026-12-30 10:15:43 |
+| staging.order_facts_p_1798617500_9dfebd     | re-keyed          |        0 | 2026-12-30 10:15:44 |
+| staging.order_facts_p_1798619436_7970c2     | re-keyed          |        2 | 2026-12-30 10:15:49 |
+| staging.order_facts_p_1798621528_a5a33d     | re-keyed          |        0 | 2026-12-30 10:15:50 |
+| staging.order_facts_p_20261230064048_d72a58 | re-keyed          |        6 | 2026-12-30 10:15:54 |
+| staging.order_facts_p_20261230065207_cb97d4 | re-keyed          |        4 | 2026-12-30 10:15:57 |
+| staging.order_facts_p_20261230071514_dc9377 | re-keyed          |        0 | 2026-12-30 10:15:58 |
+| staging.order_facts_p_20261230073200_5bd8a7 | re-keyed          |        2 | 2026-12-30 10:16:01 |
+| staging.order_facts_p_20261230080134_f3cbaf | re-keyed          |        0 | 2026-12-30 10:16:02 |
+| staging.order_facts_p_20261230080812_fcc320 | re-keyed          |        1 | 2026-12-30 10:16:03 |
+| staging.order_facts_p_20261230090139_721789 | re-keyed          |        1 | 2026-12-30 10:16:06 |
+| staging.order_facts_p_20261230091835_df83d8 | re-keyed          |        4 | 2026-12-30 10:16:09 |
+| staging.order_facts_p_20261230093155_bba1e2 | re-keyed          |        2 | 2026-12-30 10:16:13 |
+| staging.order_facts_p_20261230093314_2bba27 | re-keyed          |        4 | 2026-12-30 10:16:16 |
+| staging.order_facts_p_20261230094909_dcaf6a | re-keyed          |        0 | 2026-12-30 10:16:18 |
+| staging.order_facts_p_20261230100149_2d36ee | re-keyed          |        1 | 2026-12-30 10:16:20 |
+| landing/customers                           | rows removed      |        5 | 2026-12-30 10:16:26 |
+| raw/customers                               | rows removed      |        5 | 2026-12-30 10:16:31 |
+| raw/orders                                  | id replaced       |        6 | 2026-12-30 10:16:43 |
+| quarantine                                  | rows removed      |        0 | 2026-12-30 10:16:44 |
+| processed/orders                            | re-keyed          |        6 | 2026-12-30 10:16:45 |
+| processed/order_facts                       | re-keyed          |        6 | 2026-12-30 10:16:46 |
+| processed/customers                         | re-keyed          |        4 | 2026-12-30 10:16:47 |
+| verification                                | rows still linked |        0 | 2026-12-30 10:16:48 |
++---------------------------------------------+-------------------+----------+---------------------+
+
+=== after
++------------+
+| vault_rows |
++------------+
+|          0 |
++------------+
++----------------------------+
+| orders_linked_to_old_token |
++----------------------------+
+|                          0 |
++----------------------------+
+snapshot files still naming the customer: 0

@@ -53,6 +53,27 @@ flowchart LR
 | `freshness_monitor` | every 15 minutes | Check the 60-minute freshness promise |
 | `backfill_orders`, `replay` | on demand | Backfill a range; rebuild from raw |
 
+## Scenario results
+
+Each scenario is one script in [scripts/scenarios](scripts/scenarios/); its output is in [docs/evidence](docs/evidence/), with a [summary](docs/evidence/README.md).
+
+<!-- results:start -->
+| # | Scenario | Result | What the evidence shows |
+|---|---|---|---|
+| 1 | [Extractor killed after page 50, rerun](docs/evidence/01_kill_and_rerun.txt) | Passed | Nothing published by the killed run; rerun checksum equals a clean run (36,495 orders) |
+| 2 | [API chaos, 30% 429 and 10% 5xx](docs/evidence/02_api_chaos.txt) | Passed (8 minutes, not the full hour) | Every window published; 82 injected 429s; hard rate limit exceeded 0 times |
+| 3 | [14-day parallel backfill](docs/evidence/03_backfill.txt) | Running |  |
+| 4 | [20-day-old order refunded](docs/evidence/04_late_refund.txt) | Passed | Order, revenue and partition revision (2 to 3) corrected |
+| 5 | [Items file late, corrected file for D-4](docs/evidence/05_late_and_corrected_items.txt) | Passed | PROVISIONAL then FINAL; D-4 rebuilt, reconciliation and revision updated |
+| 6 | [Unknown customer and product](docs/evidence/06_inferred_members.txt) | Running |  |
+| 7 | [Customer changes region mid-month](docs/evidence/07_region_change.txt) | Passed | Query 6 shows point-in-time and current-region figures |
+| 8 | [0.05% then 5% malformed rows](docs/evidence/08_malformed_rows.txt) | Running |  |
+| 9 | [Additive and breaking schema change](docs/evidence/09_schema_drift.txt) | Passed | New column flowed through; rename blocked, alert names source and column |
+| 10 | [Two runs at once](docs/evidence/10_concurrent_runs.txt) | Passed | One published, the other was refused by the lock |
+| 11 | [Analyst denied, support audited](docs/evidence/11_access_control.txt) | Passed | Vault and lookup denied to analyst; support succeeded and was audited |
+| 12 | [Deletion request](docs/evidence/12_deletion.txt) | Passed | Removed or re-keyed in every layer; 0 rows still linked |
+<!-- results:end -->
+
 ## Setup from an empty project
 
 Needs a billing-enabled Google Cloud project, `gcloud` (with `bq`), Terraform 1.9+, Python 3.10+ and Bash.
@@ -85,6 +106,16 @@ Tests: `gcloud builds submit . --config tests/cloudbuild.yaml` (Linux with Java,
 **"Final" is not "immutable".** An order can be refunded up to 30 days after creation. A final date that changes keeps being served, its `revision` number goes up, and `may_restate_until` shows the last day that can happen.
 
 **Late items file.** At 06:00 whatever has arrived is already published and the date is `PROVISIONAL` with the reason. It becomes `FINAL` on the processing run after the file arrives.
+
+## Quality gates
+
+| Check | Where | Blocks publishing |
+|---|---|---|
+| Contract columns and file checksum | ingestion | yes, for that file |
+| More than 1% malformed rows in a source (0% for FX) | Spark | yes |
+| Duplicate order ids, missing keys, negative totals | `sql/dq` | yes |
+| More than 10% of orders disagreeing with their items | `sql/dq` | yes |
+| Item lines without an order, freshness, volume drop | `sql/dq` | no, recorded; the first keeps the date provisional |
 
 ## Table catalogue
 
@@ -179,7 +210,9 @@ SQL: [sql/marts](sql/marts/), [sql/load](sql/load/), [sql/dq](sql/dq/), [sql/ops
 
 A budget with alerts at 25, 50, 90 and 100% is created by Terraform before anything else runs, and it ignores free-trial credits so that alerts fire on real consumption. The main costs are the Airflow VM (running continuously) and Dataproc batches.
 
-**Actual spend:** _to be recorded from the Billing console before submission._
+**Actual spend:** to be copied from the Billing console (Reports, this project), which the author of this repository has to read; it is not available through the tools used to build it.
+
+Measured usage for reference, as of 30 December about 10:40 UTC: 24 Dataproc batches using 10.9 DCU-hours in total (including the first load of all history and the failure drills), 20 Cloud Build builds, and one `e2-standard-4` VM running since 06:09 UTC.
 
 ## Repository layout
 
