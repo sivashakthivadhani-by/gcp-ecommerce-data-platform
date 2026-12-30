@@ -1,0 +1,45 @@
+
+=== 0.05% malformed rows
+Execution [file-generator-qlbvj] has successfully completed
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798628391: success
+11:08:51	event=rows_processed;good=729;quarantined=0;run_id=p-1798628391-1338b2;sources={'orders': {'bad': 0, 'bad_fraction': 0, 'good': 729}}
+11:02:09	event=rows_processed;good=58420;quarantined=30;run_id=p-20261230105830-979234;sources={'order_items': {'bad': 30, 'bad_fraction': 0.000513, 'good': 58420}}
+10:53:57	event=rows_processed;good=208486;quarantined=104;run_id=p-20261230105028-c24d61;sources={'customers': {'bad': 101, 'bad_fraction': 0.000498, 'good': 202849}, 'products': {'bad': 3, 'bad_fraction': 0.000532, 'good': 5637}}
+
+=== published totals
++------------+-------------+---------------------+
+| line_count |    total    |     last_update     |
++------------+-------------+---------------------+
+|      29225 | 26988728.38 | 2026-12-30 10:57:55 |
++------------+-------------+---------------------+
+
+=== 5% malformed rows
+Execution [file-generator-9j84b] has successfully completed
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798629258: success
+
+=== published totals are unchanged
++------------+-------------+---------------------+
+| line_count |    total    |     last_update     |
++------------+-------------+---------------------+
+|      29225 | 26988728.38 | 2026-12-30 10:57:55 |
++------------+-------------+---------------------+
+11:20:08	event=quality_failure;files=['order_items/dt=2026-12-19/rev=12301058'];run_id=p-20261230111256-17289b;sources=['order_items']
+11:19:58	dag=process;date=2026-12-30 11:12:56.916057+00:00;error=Batch job p-20261230111256-17289b-2 failed with error: Google Cloud Dataproc Agent reports job failure. If logs are available, they can be found at:
+https://console.cloud.google.com/dataproc/batches/us-central1/p-20261230111256-17289b-2?project=project-c1d7083b-ce0b-45b7-b08
+gcloud dataproc batches wait 'p-20261230111256-17289b-2' --region 'us-central1' --project 'project-c1d7083b-ce0b-45b7-b08'
+
+=== rejected files and quarantined rows with reason codes
++----------------------+----------------------------------------+-------------------------+
+|        source        |                  file                  |         run_id          |
++----------------------+----------------------------------------+-------------------------+
+| rejected:order_items | order_items/dt=2026-12-19/rev=12301058 | p-20261230111256-17289b |
+| rejected:order_items | order_items/dt=2026-12-20/rev=12300810 | p-20261230082915-361ba8 |
++----------------------+----------------------------------------+-------------------------+
+{"order_id":"ORD-0001-00187,ITEM-2,P512,3,57.62,2026-11-01 00:15:33","_corrupt":"\"ORD-0001-00187,ITEM-2,P512,3,57.62,2026-11-01 00:15:33","reason":"MALFORMED_ROW"}
+{"order_id":"ORD-0001-00713,ITEM-2,P295,3,50.81,2026-11-01 01:00:04","_corrupt":"\"ORD-0001-00713,ITEM-2,P295,3,50.81,2026-11-01 01:00:04","reason":"MALFORMED_ROW"}
+{"order_id":"ORD-0001-03415","item_id":"ITEM-1","product_id":"P2483","quantity":"not-a-number","unit_price":"26.51","updated_at":"2026-11-01 04:52:16","reason":"INVALID_quantity"}
+{"order_id":"ORD-0001-03493","item_id":"ITEM-1","product_id":"P899","quantity":"1","_corrupt":"ORD-0001-03493,ITEM-1,P899,1","reason":"MALFORMED_ROW"}
