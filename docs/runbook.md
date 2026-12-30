@@ -110,7 +110,8 @@ gcloud run jobs execute customer-deletion --region $REGION --wait --args=CUST-12
 bqq "SELECT * FROM ops.deletion_evidence WHERE customer_id='CUST-123' ORDER BY completed_at"
 ```
 
-The job is safe to rerun. Run it when `process` is idle, then trigger `process` to rebuild marts.
+The job is safe to rerun. Pause `process` first (`airflow_cli dags pause process`), wait until no run is active,
+run the job, unpause, then trigger `process` to rebuild marts.
 
 What remains for a while, and for how long:
 

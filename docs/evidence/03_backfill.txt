@@ -1,0 +1,32 @@
+
+=== before the backfill (rows are also copied aside for an exact comparison)
+Created project-c1d7083b-ce0b-45b7-b08.staging.backfill_before
+
++-----------+---------------+------------+
+| row_count | unique_orders |    usd     |
++-----------+---------------+------------+
+|    233800 |        233800 | 20989699.9 |
++-----------+---------------+------------+
+
+=== backfill 2026-12-01 to 2026-12-14, forcing every window to be fetched again
+backfill run: success
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798626735: success
+
+=== after the backfill
++-----------+---------------+------------+
+| row_count | unique_orders |    usd     |
++-----------+---------------+------------+
+|    233800 |        233800 | 20989699.9 |
++-----------+---------------+------------+
+
+=== row by row: nothing lost, added or altered (orders that changed at the source meanwhile are counted apart)
++------+-------+---------+-------------------+
+| lost | added | altered | changed_at_source |
++------+-------+---------+-------------------+
+|    0 |     0 |       0 |                 8 |
++------+-------+---------+-------------------+
+
+=== hard rate limit rejections during the backfill
+0

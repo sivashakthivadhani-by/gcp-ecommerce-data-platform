@@ -36,6 +36,11 @@ UNION ALL
 SELECT 'freshness_minutes', 'warning',
   TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), MAX(updated_at), MINUTE), 60 FROM orders
 UNION ALL
+SELECT 'one_current_row_per_customer', 'warning', COUNT(*), 0 FROM (
+  SELECT customer_token FROM `{{ params.project }}.curated.dim_customer` WHERE is_current
+  GROUP BY customer_token HAVING COUNT(*) > 1
+)
+UNION ALL
 SELECT 'volume_days_below_half_of_median', 'warning',
   COUNTIF(orders < median_orders * 0.5), 0 FROM daily CROSS JOIN typical;
 

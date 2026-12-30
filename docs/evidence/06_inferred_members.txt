@@ -1,0 +1,63 @@
+
+=== inferred members now
++-----------+----------+----------+
+| dimension | inferred | versions |
++-----------+----------+----------+
+| customer  |       68 |   230802 |
+| product   |       33 |     5600 |
++-----------+----------+----------+
+
+=== one example of each
++------------------------------------------------------------------+---------+-----------+-------------+-------------+
+|                          customer_token                          | region  |  segment  | is_inferred | source_date |
++------------------------------------------------------------------+---------+-----------+-------------+-------------+
+| 6b20ef03adcf6fe6438edefd75f823b1409d5f2d8229ec75cbd55b7894312d98 | UNKNOWN | UNKNOWN   |        true |  1900-01-01 |
+| 6b20ef03adcf6fe6438edefd75f823b1409d5f2d8229ec75cbd55b7894312d98 | EU      | wholesale |       false |  2026-12-01 |
++------------------------------------------------------------------+---------+-----------+-------------+-------------+
++------------+----------+------------+-------------+-------------+
+| product_id | category | list_price | is_inferred | source_date |
++------------+----------+------------+-------------+-------------+
+| P1363      | UNKNOWN  |       NULL |        true |  1900-01-01 |
++------------+----------+------------+-------------+-------------+
+
+=== the next snapshot and catalog arrive
+Execution [file-generator-d45mv] has successfully completed
+Execution [file-generator-zt5rx] has successfully completed
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798627908: success
+
+=== after
++-----------+----------+----------+
+| dimension | inferred | versions |
++-----------+----------+----------+
+| customer  |       33 |   231817 |
+| product   |        0 |     5719 |
++-----------+----------+----------+
++------------------------------------------------------------------+---------+-----------+-------------+-------------+
+|                          customer_token                          | region  |  segment  | is_inferred | source_date |
++------------------------------------------------------------------+---------+-----------+-------------+-------------+
+| 6b20ef03adcf6fe6438edefd75f823b1409d5f2d8229ec75cbd55b7894312d98 | UNKNOWN | UNKNOWN   |        true |  1900-01-01 |
+| 6b20ef03adcf6fe6438edefd75f823b1409d5f2d8229ec75cbd55b7894312d98 | EU      | wholesale |       false |  2026-12-01 |
++------------------------------------------------------------------+---------+-----------+-------------+-------------+
++------------+-------------+------------+-------------+-------------+
+| product_id |  category   | list_price | is_inferred | source_date |
++------------+-------------+------------+-------------+-------------+
+| P1363      | Electronics |      55.09 |       false |  2027-01-03 |
++------------+-------------+------------+-------------+-------------+
+
+=== addendum: a defect found in this run, and its fix
+The example customer above has two current rows. Cause: an earlier deletion attempt for that customer
+stopped halfway (see scenario 12), and a processing run that overlapped it recreated a placeholder.
+Fixed: deletion now rewrites files before the warehouse and removes placeholders; a quality check
+reports duplicate current rows. The one duplicate was removed; state afterwards:
++--------+-----------+-------------+------------+-------------+
+| region |  segment  | is_inferred | is_current | source_date |
++--------+-----------+-------------+------------+-------------+
+| EU     | wholesale |       false |       true |  2026-12-01 |
++--------+-----------+-------------+------------+-------------+
++---------------------------------+
+| customers_with_two_current_rows |
++---------------------------------+
+|                               0 |
++---------------------------------+

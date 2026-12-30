@@ -100,6 +100,13 @@ class Deletion:
             extra = ", marketing_consent = 'N'" if target == "curated.dim_customer" else ""
             self.sql(f"UPDATE `{{p}}.{target}` SET customer_token = @new{extra} WHERE customer_token = @old", old=old, new=new)
             self.record(target, "re-keyed", self.last_affected)
+        # A placeholder created by a run that overlapped an earlier attempt must not survive.
+        self.sql(
+            "DELETE FROM `{p}.curated.dim_customer` WHERE customer_token = @new AND is_inferred AND EXISTS ("
+            "SELECT 1 FROM `{p}.curated.dim_customer` WHERE customer_token = @new AND NOT is_inferred)",
+            new=new,
+        )
+        self.record("curated.dim_customer placeholders", "deleted", self.last_affected)
 
     # --- Cloud Storage -------------------------------------------------------------
 
@@ -161,10 +168,12 @@ class Deletion:
     def run(self) -> None:
         replacement = self.register()
         old, new = self.token(self.customer_id), self.token(replacement)
-        self.vault()
-        self.warehouse(old, new)
+        # Upstream first: if the job stops halfway, a processing run must not be able to read the
+        # old token from a file and recreate the customer in the warehouse.
         self.files(replacement)
         self.parquet(old, new)
+        self.vault()
+        self.warehouse(old, new)
 
         remaining = next(iter(self.sql(
             "SELECT (SELECT COUNT(*) FROM `{p}.pii_vault.customer` WHERE customer_id = @id) "
