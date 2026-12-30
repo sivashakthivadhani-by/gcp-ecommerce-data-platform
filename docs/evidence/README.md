@@ -29,6 +29,18 @@ Cropped to remove personal account details.
 
 ![Alert e-mail](screenshots/alert_email.png)
 
+**Task failure e-mail** carrying DAG, task, date, error and log link. The log link opens through the IAP tunnel to Airflow.
+
+![Task failure e-mail](screenshots/alert_task_failed.png)
+
+**Airflow DAGs.** Times are shown in IST (UTC+5:30). The red run of `replay` is a permission defect found in scenario 5 and fixed.
+
+![Airflow DAG list](screenshots/airflow_dags.png)
+
+**The `process` DAG.** Pink squares are steps skipped because a run had no data of that kind. The failed tasks in the last 24 hours come from the deliberate 5% bad-row drills (spark, 13:59 and 16:42 IST) and from defects found during the build and since fixed (spark at 11:49, load_fx on empty runs).
+
+![Airflow process DAG](screenshots/airflow_process.png)
+
 **Billing summary** for 1 to 30 December.
 
 ![Billing summary](screenshots/billing.png)
