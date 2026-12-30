@@ -177,3 +177,97 @@ resource "google_cloud_run_v2_job_iam_member" "airflow_runs_extractor" {
   role     = "roles/run.developer" # includes running with overrides
   member   = "serviceAccount:${google_service_account.sa["airflow"].email}"
 }
+
+# --- status-api and pii-lookup: private services, callers authenticate with IAM -----------
+
+resource "google_cloud_run_v2_service" "private" {
+  for_each = {
+    status-api = {}
+    pii-lookup = { ALLOWED_CALLERS = google_service_account.sa["support"].email }
+  }
+
+  name                = each.key
+  location            = var.region
+  deletion_protection = false
+
+  template {
+    service_account = google_service_account.sa[each.key].email
+
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 2
+    }
+
+    containers {
+      image = "${local.image_repository}/${each.key}:${var.image_tag}"
+
+      dynamic "env" {
+        for_each = merge({ GCP_PROJECT = var.project_id, GCP_REGION = var.region }, each.value)
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+# Who may call what. pii-lookup: support only, never analysts or pipeline accounts.
+resource "google_cloud_run_v2_service_iam_member" "private" {
+  for_each = {
+    "pii-lookup/support"  = { service = "pii-lookup", member = "serviceAccount:${google_service_account.sa["support"].email}" }
+    "status-api/analyst"  = { service = "status-api", member = "serviceAccount:${google_service_account.sa["analyst"].email}" }
+    "status-api/operator" = { service = "status-api", member = var.operator_member }
+  }
+
+  name     = google_cloud_run_v2_service.private[each.value.service].name
+  location = var.region
+  role     = "roles/run.invoker"
+  member   = each.value.member
+}
+
+# --- customer-deletion: run on request -----------------------------------------------------
+
+resource "google_cloud_run_v2_job" "customer_deletion" {
+  name                = "customer-deletion"
+  location            = var.region
+  deletion_protection = false
+
+  template {
+    template {
+      service_account = google_service_account.sa["deletion"].email
+      timeout         = "3600s"
+      max_retries     = 1
+
+      containers {
+        image = "${local.image_repository}/customer-deletion:${var.image_tag}"
+
+        resources {
+          limits = { cpu = "2", memory = "4Gi" }
+        }
+
+        env {
+          name  = "GCP_PROJECT"
+          value = var.project_id
+        }
+        env {
+          name  = "GCP_REGION"
+          value = var.region
+        }
+        env {
+          name = "TOKENIZATION_KEY"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.this["tokenization-key"].secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [google_secret_manager_secret_version.this, google_secret_manager_secret_iam_member.reader]
+}

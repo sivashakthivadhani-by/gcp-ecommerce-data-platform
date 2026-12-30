@@ -142,3 +142,11 @@ def test_additive_change_is_reported_and_allowed():
     contract = load_contract(CONTRACTS, "customers")
     assert contract.check_header(contract.required_header + ["favourite_colour"]) == ["favourite_colour"]
     assert contract.check_header(contract.required_header + ["loyalty_tier"]) == []
+
+
+def test_deleted_customers_are_suppressed(spark):
+    data = spark.createDataFrame([("CUST-1", "a"), ("CUST-12", "b")], "customer_id string, value string")
+    deleted = spark.createDataFrame([("CUST-1", "DEL-abc")], "customer_id string, replacement_token string")
+    assert [r.customer_id for r in tx.apply_deletions(data, deleted, drop=True).collect()] == ["CUST-12"]
+    replaced = tx.apply_deletions(data, deleted, drop=False).orderBy("value").collect()
+    assert [r.customer_id for r in replaced] == ["DEL-abc", "CUST-12"]

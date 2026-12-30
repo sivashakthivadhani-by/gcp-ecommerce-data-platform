@@ -26,7 +26,7 @@ locals {
     orders-api-token = ["orders-api", "extractor"]
     # Separate from the API token, so the extractor cannot change the source's behaviour.
     orders-api-admin-token = ["orders-api"]
-    tokenization-key       = ["spark"]
+    tokenization-key       = ["spark", "deletion"]
   }
 
   secret_bindings = merge([

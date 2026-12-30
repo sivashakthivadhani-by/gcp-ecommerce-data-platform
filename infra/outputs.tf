@@ -3,6 +3,11 @@ output "orders_api_url" {
   value       = google_cloud_run_v2_service.orders_api.uri
 }
 
+output "private_service_urls" {
+  description = "URLs of the IAM-protected services."
+  value       = { for k, s in google_cloud_run_v2_service.private : k => s.uri }
+}
+
 output "buckets" {
   description = "Bucket name per data layer."
   value       = { for k, b in google_storage_bucket.layer : k => b.name }

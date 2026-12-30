@@ -12,7 +12,7 @@ PROJECT_ID="$(sed -n 's/^project_id *= *"\(.*\)".*/\1/p' "$TFVARS")"
 REGION="$(sed -n 's/^region *= *"\(.*\)".*/\1/p' "$TFVARS")"
 REGION="${REGION:-us-central1}"
 STATE_BUCKET="${PROJECT_ID}-tfstate"
-SERVICES="orders-api file-generator orders-extractor"
+SERVICES="orders-api file-generator orders-extractor status-api pii-lookup customer-deletion"
 
 echo "==> Enabling the APIs Terraform itself depends on"
 gcloud services enable --project "$PROJECT_ID" \

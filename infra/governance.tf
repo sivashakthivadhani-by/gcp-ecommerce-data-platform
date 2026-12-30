@@ -16,7 +16,7 @@ resource "google_data_catalog_policy_tag" "pii" {
 }
 
 resource "google_data_catalog_policy_tag_iam_member" "reader" {
-  for_each = toset(["spark", "airflow", "pii-lookup"])
+  for_each = toset(["spark", "airflow", "pii-lookup", "deletion"])
 
   policy_tag = google_data_catalog_policy_tag.pii.name
   role       = "roles/datacatalog.categoryFineGrainedReader"

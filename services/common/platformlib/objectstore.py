@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import time
 from pathlib import Path
 
 ABSENT = 0  # `if_generation_match=ABSENT` means "only create, never overwrite"
@@ -26,7 +27,14 @@ class LocalStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_bytes(data)
-        temporary.replace(path)
+        for attempt in range(10):
+            try:
+                temporary.replace(path)
+                return
+            except PermissionError:  # Windows: a scanner briefly holds the file open
+                if attempt == 9:
+                    raise
+                time.sleep(0.05)
 
     def read(self, name: str) -> tuple[bytes, int] | None:
         path = self.root / name

@@ -77,6 +77,21 @@ def tokenize(df: DataFrame, key: str) -> DataFrame:
     return df.withColumn("customer_token", udf("customer_id")).drop("customer_id")
 
 
+def apply_deletions(df: DataFrame, deleted: DataFrame, drop: bool) -> DataFrame:
+    """Honour deletion requests on newly arriving data.
+
+    Snapshots: drop the person's row. Orders: keep the order but swap in the replacement id.
+    `deleted` has columns customer_id and replacement_token.
+    """
+    if drop:
+        return df.join(F.broadcast(deleted.select("customer_id")), "customer_id", "left_anti")
+    return (
+        df.join(F.broadcast(deleted.select("customer_id", "replacement_token")), "customer_id", "left")
+        .withColumn("customer_id", F.coalesce("replacement_token", "customer_id"))
+        .drop("replacement_token")
+    )
+
+
 def line_totals(items: DataFrame) -> DataFrame:
     return items.withColumn("line_total", (F.col("quantity") * F.col("unit_price")).cast(MONEY))
 

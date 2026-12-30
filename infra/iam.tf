@@ -11,6 +11,7 @@ locals {
     pii-lookup     = "Audited support lookup service"
     scheduler      = "Cloud Scheduler triggers"
     build          = "Cloud Build"
+    deletion       = "Customer deletion job"
     analyst        = "Persona: analyst"
     support        = "Persona: customer support"
   }
@@ -28,6 +29,10 @@ locals {
     { bucket = "system", account = "spark", role = "roles/storage.objectUser" },
     { bucket = "system", account = "airflow", role = "roles/storage.objectUser" },
     { bucket = "system", account = "build", role = "roles/storage.objectViewer" },
+    { bucket = "landing", account = "deletion", role = "roles/storage.objectUser" },
+    { bucket = "raw", account = "deletion", role = "roles/storage.objectUser" },
+    { bucket = "processed", account = "deletion", role = "roles/storage.objectUser" },
+    { bucket = "quarantine", account = "deletion", role = "roles/storage.objectUser" },
   ]
 
   dataset_roles = [
@@ -43,6 +48,12 @@ locals {
     { dataset = "ops", account = "status-api", role = "roles/bigquery.dataViewer" },
     { dataset = "marts", account = "analyst", role = "roles/bigquery.dataViewer" },
     { dataset = "curated", account = "analyst", role = "roles/bigquery.dataViewer" },
+    { dataset = "pii_vault", account = "pii-lookup", role = "roles/bigquery.dataViewer" },
+    { dataset = "pii_vault", account = "deletion", role = "roles/bigquery.dataEditor" },
+    { dataset = "curated", account = "deletion", role = "roles/bigquery.dataEditor" },
+    { dataset = "marts", account = "deletion", role = "roles/bigquery.dataEditor" },
+    { dataset = "staging", account = "deletion", role = "roles/bigquery.dataEditor" },
+    { dataset = "ops", account = "deletion", role = "roles/bigquery.dataEditor" },
   ]
 
   # Roles that only exist at project level.
@@ -59,6 +70,7 @@ locals {
     { account = "pii-lookup", role = "roles/bigquery.jobUser" },
     { account = "analyst", role = "roles/bigquery.jobUser" },
     { account = "build", role = "roles/logging.logWriter" },
+    { account = "deletion", role = "roles/bigquery.jobUser" },
   ]
 }
 
