@@ -9,6 +9,14 @@ bqq "SELECT customer_id, customer_token, updated_at FROM pii_vault.customer WHER
 TOKEN="$(bqv "SELECT customer_token FROM pii_vault.customer WHERE customer_id='$CUSTOMER'")"
 bqq "SELECT COUNT(*) orders_linked FROM curated.fact_orders WHERE customer_token='$TOKEN'"
 
+say "pause processing and wait until it is idle, so nothing rewrites files meanwhile"
+airflow_cli "dags pause process" >/dev/null
+trap 'airflow_cli "dags unpause process" >/dev/null' EXIT
+for _ in $(seq 1 40); do
+  [[ "$(airflow_cli "dags list-runs process --state running -o json" | tr -d '\r')" == "[]" ]] && break
+  sleep 20
+done
+
 say "run the deletion job"
 gcloud run jobs execute customer-deletion --region "$REGION" --project "$PROJECT" --wait --args="$CUSTOMER" 2>&1 | grep -E "successfully|failed" | head -n 1
 

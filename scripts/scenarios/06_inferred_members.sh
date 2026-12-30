@@ -5,8 +5,10 @@ source "$(dirname "$0")/lib.sh"
 COUNTS="SELECT 'customer' dimension, COUNTIF(is_inferred) inferred, COUNT(*) versions FROM curated.dim_customer
   UNION ALL SELECT 'product', COUNTIF(is_inferred), COUNT(*) FROM curated.dim_product"
 say "inferred members now"; bqq "$COUNTS"
-TOKEN="$(bqv "SELECT customer_token FROM curated.dim_customer WHERE is_inferred LIMIT 1")"
-PRODUCT="$(bqv "SELECT product_id FROM curated.dim_product WHERE is_inferred ORDER BY product_id LIMIT 1")"
+# The longest-waiting members, which the next snapshot and catalog are sure to contain.
+TOKEN="$(bqv "SELECT d.customer_token FROM curated.dim_customer d JOIN curated.fact_orders o USING (customer_token)
+  WHERE d.is_inferred GROUP BY 1 ORDER BY MIN(o.created_at) LIMIT 1")"
+PRODUCT="$(bqv "SELECT product_id FROM curated.dim_product WHERE is_inferred ORDER BY CAST(SUBSTR(product_id, 2) AS INT64) LIMIT 1")"
 say "one example of each"
 bqq "SELECT customer_token, region, segment, is_inferred, source_date FROM curated.dim_customer WHERE customer_token='$TOKEN'"
 bqq "SELECT product_id, category, list_price, is_inferred, source_date FROM curated.dim_product WHERE product_id='$PRODUCT'"
