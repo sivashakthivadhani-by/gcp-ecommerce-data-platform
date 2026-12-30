@@ -52,16 +52,8 @@ def reset_for_replay() -> None:
     start, end = date.fromisoformat(params["from_date"]), date.fromisoformat(params["to_date"])
     until = end + timedelta(days=30)
     bq = client()
-    if params["rebuild"]:
-        for table in ("fact_orders", "fact_order_lines", "reconciliation"):
-            bq.query(f"DELETE FROM `{PROJECT}.curated.{table}` WHERE order_date BETWEEN '{start}' AND '{end}'").result()
-        gcs = GCSHook()
-        day = start
-        while day <= end:
-            for table in ("orders", "order_items", "order_facts"):
-                for name in gcs.list(PROCESSED, prefix=f"{table}/order_date={day}/") or []:
-                    gcs.delete(PROCESSED, name)
-            day += timedelta(days=1)
+    # First make the inputs pending again. If anything below fails, the next process run
+    # rebuilds the data by itself, and rerunning this task is safe.
     bq.query(
         f"""
         DELETE FROM `{PROJECT}.ops.file_log`
@@ -69,6 +61,16 @@ def reset_for_replay() -> None:
            OR (source IN ('order_items', 'fx_rates') AND business_date BETWEEN '{start}' AND '{end}')
         """
     ).result()
+    if params["rebuild"]:
+        gcs = GCSHook()
+        day = start
+        while day <= end:
+            for table in ("orders", "order_items", "order_facts"):
+                for name in gcs.list(PROCESSED, prefix=f"{table}/order_date={day}/") or []:
+                    gcs.delete(PROCESSED, name)
+            day += timedelta(days=1)
+        for table in ("fact_orders", "fact_order_lines", "reconciliation"):
+            bq.query(f"DELETE FROM `{PROJECT}.curated.{table}` WHERE order_date BETWEEN '{start}' AND '{end}'").result()
     emit_event("replay_requested", from_date=str(start), to_date=str(end), rebuild=params["rebuild"])
 
 

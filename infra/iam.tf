@@ -28,6 +28,7 @@ locals {
     { bucket = "quarantine", account = "spark", role = "roles/storage.objectUser" },
     { bucket = "system", account = "spark", role = "roles/storage.objectUser" },
     { bucket = "system", account = "airflow", role = "roles/storage.objectUser" },
+    { bucket = "processed", account = "airflow", role = "roles/storage.objectUser" }, # replay with rebuild
     { bucket = "system", account = "build", role = "roles/storage.objectViewer" },
     { bucket = "landing", account = "deletion", role = "roles/storage.objectUser" },
     { bucket = "raw", account = "deletion", role = "roles/storage.objectUser" },

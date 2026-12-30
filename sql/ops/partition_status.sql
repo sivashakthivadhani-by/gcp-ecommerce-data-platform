@@ -9,9 +9,14 @@ USING (
   ),
   orders AS (
     SELECT order_date, COUNT(*) AS row_count,
-      COUNTIF(order_total_usd IS NULL) AS missing_fx,
-      BIT_XOR(FARM_FINGERPRINT(CONCAT(order_id, order_status, IFNULL(CAST(order_total_usd AS STRING), '')))) AS fingerprint
-    FROM `{{ params.project }}.curated.fact_orders`
+      COUNTIF(o.order_total_usd IS NULL) AS missing_fx,
+      BIT_XOR(FARM_FINGERPRINT(CONCAT(o.order_id, o.order_status, IFNULL(CAST(o.order_total_usd AS STRING), ''),
+        IFNULL(CAST(r.items_total AS STRING), '')))) AS fingerprint
+    FROM `{{ params.project }}.curated.fact_orders` o
+    LEFT JOIN (
+      SELECT order_date, order_id, items_total FROM `{{ params.project }}.curated.reconciliation`
+      WHERE order_date IN (SELECT order_date FROM touched)
+    ) r USING (order_date, order_id)
     WHERE order_date IN (SELECT order_date FROM touched)
     GROUP BY order_date
   ),
