@@ -1,0 +1,7 @@
+# Builds one service image. Run from this folder so that common/ is in the context.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "${_SERVICE}/Dockerfile", "-t", "${_IMAGE}", "."]
+images: ["${_IMAGE}"]
+options:
+  logging: CLOUD_LOGGING_ONLY

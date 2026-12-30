@@ -1,0 +1,1 @@
+"""Deterministic e-commerce simulator."""
