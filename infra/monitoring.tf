@@ -1,3 +1,4 @@
+# Pipeline events are written from the Airflow VM, so their metrics belong to resource type gce_instance.
 locals {
   events = "logName=\"projects/${var.project_id}/logs/pipeline-events\""
 
@@ -114,7 +115,7 @@ resource "google_monitoring_alert_policy" "freshness_silent" {
   conditions {
     display_name = "freshness metric absent"
     condition_absent {
-      filter   = "metric.type=\"logging.googleapis.com/user/${google_logging_metric.distribution["freshness_age_minutes"].name}\" AND resource.type=\"global\""
+      filter   = "metric.type=\"logging.googleapis.com/user/${google_logging_metric.distribution["freshness_age_minutes"].name}\" AND resource.type=\"gce_instance\""
       duration = "3600s"
       aggregations {
         alignment_period   = "600s"
@@ -131,10 +132,10 @@ resource "google_monitoring_dashboard" "platform" {
       columns = 12
       tiles = [
         for i, chart in [
-          { title = "Pipeline events (runs, failures)", metric = "pipeline_events", resource = "global", aligner = "ALIGN_SUM", reducer = "REDUCE_SUM", group = ["metric.label.event"] },
-          { title = "Freshness of orders (minutes, p99)", metric = "freshness_age_minutes", resource = "global", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
-          { title = "Rows processed", metric = "rows_processed", resource = "global", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
-          { title = "Rows quarantined", metric = "rows_quarantined", resource = "global", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
+          { title = "Pipeline events (runs, failures)", metric = "pipeline_events", resource = "gce_instance", aligner = "ALIGN_SUM", reducer = "REDUCE_SUM", group = ["metric.label.event"] },
+          { title = "Freshness of orders (minutes, p99)", metric = "freshness_age_minutes", resource = "gce_instance", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
+          { title = "Rows processed", metric = "rows_processed", resource = "gce_instance", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
+          { title = "Rows quarantined", metric = "rows_quarantined", resource = "gce_instance", aligner = "ALIGN_DELTA", reducer = "REDUCE_PERCENTILE_99", group = [] },
           { title = "Orders API errors and 429s", metric = "orders_api_rejections", resource = "cloud_run_revision", aligner = "ALIGN_SUM", reducer = "REDUCE_SUM", group = ["metric.label.status"] },
           ] : merge(
           # The API drops zero positions and empty lists, so omit them to avoid endless drift.
