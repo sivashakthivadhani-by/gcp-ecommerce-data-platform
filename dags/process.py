@@ -44,7 +44,7 @@ def query_rows(sql: str) -> list:
 
 
 @task
-def plan(run_id: str) -> dict:
+def plan(airflow_run_id: str) -> dict:
     """Find unprocessed inputs and build the parameters for this run."""
     gcs = GCSHook()
     done = {r.file for r in query_rows(f"SELECT DISTINCT file FROM `{PROJECT}.ops.file_log`")}
@@ -75,7 +75,7 @@ def plan(run_id: str) -> dict:
     if not (windows or customers or products or item_dates or fx_dates):
         raise AirflowSkipException("nothing new to process")
 
-    run = safe_id(run_id, "p-")
+    run = safe_id(airflow_run_id, "p-")
     now = datetime.now(timezone.utc)
     inputs = [("orders", None, f"orders/{w}") for w in windows]
     inputs += [("customers", day, folder) for day, folder in customers]
@@ -118,6 +118,8 @@ def read_summary(plan_result: dict) -> dict:
 @task(trigger_rule="one_failed", retries=0)
 def reject_bad_inputs(plan_result: dict) -> None:
     """If Spark refused to publish for quality reasons, park those files so later runs are not blocked."""
+    if not plan_result:
+        return  # planning itself failed, so there is nothing to reject
     gcs = GCSHook()
     name = f"runs/{plan_result['run_id']}.json"
     if not gcs.exists(SYSTEM, name):
