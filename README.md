@@ -65,7 +65,7 @@ scripts/deploy.sh                                          # one command: infras
 PROJECT=<project-id> scripts/bootstrap_data.sh             # 60 days of files and order history
 ```
 
-Infrastructure deploys in roughly 10 minutes. Loading 60 days of history takes considerably longer (about 40 minutes), so the data load does not fit inside a 20-minute redeployment; see [Known limitations](#known-limitations).
+A deployment from an empty project has not been timed end to end; the infrastructure part is expected to take 10 to 15 minutes. Loading 60 days of history took about an hour (extraction plus the first full processing run), so the data load does not fit inside a 20-minute redeployment; see [Known limitations](#known-limitations).
 
 Tests: `gcloud builds submit . --config tests/cloudbuild.yaml` (Linux with Java, the same Spark line as production).
 
