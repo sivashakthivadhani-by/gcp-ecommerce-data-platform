@@ -103,7 +103,7 @@ class Deletion:
 
     # --- Cloud Storage -------------------------------------------------------------
 
-    def rewrite(self, bucket: str, prefix: str, change) -> int:
+    def rewrite(self, bucket: str, prefix: str, change, suffix: str = "") -> int:
         """Apply `change(bytes) -> (bytes, count)` to every object; rewrite those that changed."""
 
         def one(blob) -> int:
@@ -114,7 +114,12 @@ class Deletion:
                     self.refresh_marker(blob, body)
             return count
 
-        blobs = [b for b in self.gcs.list_blobs(f"{self.project}-{bucket}", prefix=prefix) if not b.name.endswith("_SUCCESS")]
+        # Skip markers and the empty folder placeholders that Spark leaves behind.
+        blobs = [
+            b
+            for b in self.gcs.list_blobs(f"{self.project}-{bucket}", prefix=prefix)
+            if b.size and b.name.endswith(suffix) and not b.name.endswith("_SUCCESS")
+        ]
         with ThreadPoolExecutor(max_workers=8) as pool:
             return sum(pool.map(one, blobs))
 
@@ -150,7 +155,8 @@ class Deletion:
             return out.getvalue(), count
 
         for prefix in ("orders/", "order_facts/", "customers/"):
-            self.record(f"processed/{prefix.strip('/')}", "re-keyed", self.rewrite("processed", prefix, rekey))
+            count = self.rewrite("processed", prefix, rekey, suffix=".parquet")
+            self.record(f"processed/{prefix.strip('/')}", "re-keyed", count)
 
     def run(self) -> None:
         replacement = self.register()

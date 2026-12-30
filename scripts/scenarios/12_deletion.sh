@@ -4,7 +4,8 @@ source "$(dirname "$0")/lib.sh"
 
 CUSTOMER="${1:-CUST-4242}"
 say "before: $CUSTOMER"
-bqq "SELECT customer_id, name, email FROM pii_vault.customer WHERE customer_id='$CUSTOMER'"
+# Contact columns carry a policy tag, so even the operator cannot read them; only ids are shown.
+bqq "SELECT customer_id, customer_token, updated_at FROM pii_vault.customer WHERE customer_id='$CUSTOMER'"
 TOKEN="$(bqv "SELECT customer_token FROM pii_vault.customer WHERE customer_id='$CUSTOMER'")"
 bqq "SELECT COUNT(*) orders_linked FROM curated.fact_orders WHERE customer_token='$TOKEN'"
 

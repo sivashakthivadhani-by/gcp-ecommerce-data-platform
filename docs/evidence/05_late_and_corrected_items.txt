@@ -1,0 +1,48 @@
+Job has been paused.
+replay run: success
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798623319: success
+
+=== before: 2026-12-29 has no items file
++----------------+-------------+-------------------------+----------+
+| partition_date |   status    |   provisional_reason    | revision |
++----------------+-------------+-------------------------+----------+
+|     2026-12-25 | FINAL       | NULL                    |        5 |
+|     2026-12-29 | PROVISIONAL | items file not received |        9 |
++----------------+-------------+-------------------------+----------+
++------------+-----------------------+--------+
+| order_date | reconciliation_status | orders |
++------------+-----------------------+--------+
+| 2026-12-25 | matched               |  16387 |
+| 2026-12-25 | mismatch              |    313 |
+| 2026-12-25 | order_pending         |      5 |
+| 2026-12-29 | items_pending         |  16700 |
++------------+-----------------------+--------+
+
+=== the late file for 2026-12-29 arrives, and a corrected file for 2026-12-25
+Execution [file-generator-zf6ch] has successfully completed
+Execution [file-generator-5zcdn] has successfully completed
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798624230: success
+
+=== after
++----------------+--------+--------------------+----------+
+| partition_date | status | provisional_reason | revision |
++----------------+--------+--------------------+----------+
+|     2026-12-25 | FINAL  | NULL               |        6 |
+|     2026-12-29 | FINAL  | NULL               |       10 |
++----------------+--------+--------------------+----------+
++------------+-----------------------+--------+
+| order_date | reconciliation_status | orders |
++------------+-----------------------+--------+
+| 2026-12-25 | matched               |  16107 |
+| 2026-12-25 | mismatch              |    593 |
+| 2026-12-25 | order_pending         |      5 |
+| 2026-12-29 | items_pending         |      5 |
+| 2026-12-29 | matched               |  16654 |
+| 2026-12-29 | mismatch              |     41 |
+| 2026-12-29 | order_pending         |      5 |
++------------+-----------------------+--------+
+Job has been resumed.
