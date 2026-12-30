@@ -19,6 +19,9 @@ resource "google_bigquery_dataset" "layer" {
   max_time_travel_hours      = each.key == "pii_vault" ? "48" : "168"
   delete_contents_on_destroy = true
 
+  # Run-scoped staging tables clean themselves up.
+  default_table_expiration_ms = each.key == "staging" ? 3 * 24 * 3600 * 1000 : null
+
   labels = {
     owner          = "data-engineering"
     classification = each.key == "pii_vault" ? "restricted" : "internal"

@@ -1,3 +1,8 @@
+output "orders_api_url" {
+  description = "Base URL of the simulated Orders API."
+  value       = google_cloud_run_v2_service.orders_api.uri
+}
+
 output "buckets" {
   description = "Bucket name per data layer."
   value       = { for k, b in google_storage_bucket.layer : k => b.name }

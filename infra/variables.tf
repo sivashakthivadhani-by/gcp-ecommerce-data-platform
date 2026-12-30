@@ -31,6 +31,18 @@ variable "alert_email" {
   type        = string
 }
 
+variable "image_tag" {
+  description = "Tag of the service images to deploy. scripts/deploy.sh sets it on each build."
+  type        = string
+  default     = "latest"
+}
+
+variable "schedules_paused" {
+  description = "Pause the scheduled triggers, for example overnight to save money."
+  type        = bool
+  default     = false
+}
+
 variable "operator_member" {
   description = "IAM member (for example user:someone@gmail.com) allowed to act as the analyst and support test identities."
   type        = string

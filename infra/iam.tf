@@ -51,6 +51,7 @@ locals {
     { account = "spark", role = "roles/bigquery.jobUser" },
     { account = "spark", role = "roles/bigquery.readSessionUser" },
     { account = "airflow", role = "roles/dataproc.editor" },
+    { account = "airflow", role = "roles/run.viewer" }, # to follow job executions
     { account = "airflow", role = "roles/bigquery.jobUser" },
     { account = "airflow", role = "roles/logging.logWriter" },
     { account = "airflow", role = "roles/monitoring.metricWriter" },

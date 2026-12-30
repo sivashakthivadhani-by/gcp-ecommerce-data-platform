@@ -5,6 +5,11 @@ resource "random_password" "orders_api_token" {
   special = false
 }
 
+resource "random_password" "orders_api_admin_token" {
+  length  = 48
+  special = false
+}
+
 resource "random_password" "tokenization_key" {
   length  = 64
   special = false
@@ -12,13 +17,16 @@ resource "random_password" "tokenization_key" {
 
 locals {
   secrets = {
-    orders-api-token = random_password.orders_api_token.result
-    tokenization-key = random_password.tokenization_key.result
+    orders-api-token       = random_password.orders_api_token.result
+    orders-api-admin-token = random_password.orders_api_admin_token.result
+    tokenization-key       = random_password.tokenization_key.result
   }
 
   secret_readers = {
     orders-api-token = ["orders-api", "extractor"]
-    tokenization-key = ["spark"]
+    # Separate from the API token, so the extractor cannot change the source's behaviour.
+    orders-api-admin-token = ["orders-api"]
+    tokenization-key       = ["spark"]
   }
 
   secret_bindings = merge([

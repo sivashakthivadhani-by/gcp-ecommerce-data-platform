@@ -12,6 +12,7 @@ PROJECT_ID="$(sed -n 's/^project_id *= *"\(.*\)".*/\1/p' "$TFVARS")"
 REGION="$(sed -n 's/^region *= *"\(.*\)".*/\1/p' "$TFVARS")"
 REGION="${REGION:-us-central1}"
 STATE_BUCKET="${PROJECT_ID}-tfstate"
+SERVICES="orders-api file-generator orders-extractor"
 
 echo "==> Enabling the APIs Terraform itself depends on"
 gcloud services enable --project "$PROJECT_ID" \
@@ -28,4 +29,24 @@ fi
 
 echo "==> Applying infrastructure"
 terraform -chdir="$ROOT/infra" init -input=false -backend-config="bucket=$STATE_BUCKET"
+
+# Images need a registry and a build identity first; services need the images.
+terraform -chdir="$ROOT/infra" apply -input=false -auto-approve \
+  -target=google_project_service.apis \
+  -target=google_artifact_registry_repository_iam_member.build \
+  -target=google_storage_bucket_iam_member.this \
+  -target=google_project_iam_member.this
+
+echo "==> Building service images"
+TAG="$(date -u +%Y%m%d%H%M%S)"
+for service in $SERVICES; do
+  gcloud builds submit "$ROOT/services" --project "$PROJECT_ID" --region "$REGION" \
+    --config "$ROOT/services/cloudbuild.yaml" \
+    --service-account "projects/$PROJECT_ID/serviceAccounts/sa-build@$PROJECT_ID.iam.gserviceaccount.com" \
+    --gcs-source-staging-dir "gs://$PROJECT_ID-system/build-source" \
+    --substitutions "_SERVICE=$service,_IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/services/$service:$TAG"
+done
+echo "image_tag = \"$TAG\"" >"$ROOT/infra/image.auto.tfvars"
+
+echo "==> Deploying"
 terraform -chdir="$ROOT/infra" apply -input=false -auto-approve
