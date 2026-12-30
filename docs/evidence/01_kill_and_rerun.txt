@@ -1,0 +1,17 @@
+
+=== run 1: killed after page 50
+
+=== what the killed run left behind (pages but no manifest and no _SUCCESS)
+pages written: 50
+_LOCK
+attempt=8fba08917f7e/
+
+=== waiting for the dead run's lease to expire
+
+=== run 2: rerun
+Execution [orders-extractor-5r64b] has successfully completed
+after rerun : records=36496 unique_orders=36495 digest=511ed8471ebf93b4
+
+=== run 3: a clean run of the same window, for comparison
+Execution [orders-extractor-nmkts] has successfully completed
+clean run   : records=36496 unique_orders=36495 digest=511ed8471ebf93b4

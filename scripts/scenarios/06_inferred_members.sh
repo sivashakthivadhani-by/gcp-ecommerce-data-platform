@@ -12,7 +12,7 @@ bqq "SELECT customer_token, region, segment, is_inferred, source_date FROM curat
 bqq "SELECT product_id, category, list_price, is_inferred, source_date FROM curated.dim_product WHERE product_id='$PRODUCT'"
 
 say "the next snapshot and catalog arrive"
-generate "generate,--source,customers,--date,$(date -u -d '+3 days' +%F)"
+generate "generate,--source,customers,--date,$(date -u -d '+1 day' +%F)"
 generate "generate,--source,products,--date,$(date -u -d 'next sunday' +%F)"
 wait_for_processing
 say "after"; bqq "$COUNTS"

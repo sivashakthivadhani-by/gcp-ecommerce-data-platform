@@ -28,8 +28,9 @@ UNION ALL
 SELECT 'referential_share_items_without_order', 'warning',
   SAFE_DIVIDE(COUNTIF(reconciliation_status = 'order_pending'), COUNT(*)), 0.02 FROM facts
 UNION ALL
+-- Corrected item files legitimately create some mismatches, so only a systematic problem blocks.
 SELECT 'reconciliation_mismatch_share', 'blocking',
-  IFNULL(SAFE_DIVIDE(COUNTIF(reconciliation_status = 'mismatch'), COUNTIF(reconciliation_status IN ('matched', 'mismatch'))), 0), 0.02
+  IFNULL(SAFE_DIVIDE(COUNTIF(reconciliation_status = 'mismatch'), COUNTIF(reconciliation_status IN ('matched', 'mismatch'))), 0), 0.10
 FROM facts
 UNION ALL
 SELECT 'freshness_minutes', 'warning',

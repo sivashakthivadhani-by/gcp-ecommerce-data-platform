@@ -41,16 +41,16 @@ events() { # events <minutes> <jsonPayload filter>
     --freshness="${1}m" --limit 20 --format="value(timestamp.date('%H:%M:%S'),jsonPayload)" 2>/dev/null | cut -c1-400
 }
 
-wait_for_processing() { # wait until everything published has been processed
-  say "waiting for the process DAG (ingest, then Spark, then SQL)"
+wait_for_processing() { # ingest new files, then run `process` and wait for that particular run
+  say "waiting for the pipeline (ingest, Spark, SQL)"
   airflow_cli "dags trigger ingest_new_files" >/dev/null || true
   sleep 90
-  airflow_cli "dags trigger process" >/dev/null || true
-  local state
+  local run="drill-$(date +%s)" state=queued
+  airflow_cli "dags trigger process --run-id $run" >/dev/null
   for _ in $(seq 1 60); do
     sleep 30
-    state="$(airflow_cli "dags list-runs process -o json" | python -c 'import json,sys; r=json.load(sys.stdin); print("busy" if any(x["state"] in ("running","queued") for x in r) else sorted(r, key=lambda x: x["run_after"])[-1]["state"])')"
-    [[ "$state" != busy ]] && break
+    state="$(airflow_cli "dags list-runs process -o json" | python -c "import json,sys; print(next((x['state'] for x in json.load(sys.stdin) if x['run_id']=='$run'), 'queued'))" | tr -d '\r')"
+    [[ "$state" == success || "$state" == failed ]] && break
   done
-  echo "latest process run: $state"
+  echo "process run $run: $state"
 }

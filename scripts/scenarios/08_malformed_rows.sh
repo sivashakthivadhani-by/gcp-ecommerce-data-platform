@@ -3,7 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 
 DAY="${DAY:-2026-12-20}"
-REV="$(date -u +%H%M)"
+REV=$((10#$(date -u +%m%d%H%M)))
 TOTALS="SELECT COUNT(*) line_count, SUM(line_total) total, MAX(updated_at) last_update FROM curated.fact_order_lines WHERE order_date='$DAY'"
 
 say "0.05% malformed rows"
