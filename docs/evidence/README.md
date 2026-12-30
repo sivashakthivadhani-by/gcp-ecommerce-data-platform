@@ -1,12 +1,12 @@
 # Scenario evidence
 
-Captured on the running system on 30 December 2026. Each file is the unedited output of the script with the same number in [scripts/scenarios](../../scripts/scenarios/).
+Captured on the running system on 30 December 2026. Each file is the output of the script with the same number in [scripts/scenarios](../../scripts/scenarios/), unedited except that scenario 6 has a marked addendum about a defect it exposed.
 
 <!-- results:start -->
 | # | Scenario | Result | What the evidence shows |
 |---|---|---|---|
 | 1 | [Extractor killed after page 50, rerun](01_kill_and_rerun.txt) | Passed | Nothing published by the killed run; rerun checksum equals a clean run (36,495 orders) |
-| 2 | [API chaos, 30% 429 and 10% 5xx](02_api_chaos.txt) | Running (full hour) |  |
+| 2 | [API chaos, 30% 429 and 10% 5xx](02_api_chaos.txt) | Passed | Full hour: 58 of 58 runs published, 493 injected 429s, 168 5xx, hard rate limit exceeded 0 times |
 | 3 | [14-day parallel backfill](03_backfill.txt) | Passed | 0 orders lost, added or altered; 0 rate-limit rejections |
 | 4 | [20-day-old order refunded](04_late_refund.txt) | Passed | Order, revenue and partition revision (2 to 3) corrected |
 | 5 | [Items file late, corrected file for D-4](05_late_and_corrected_items.txt) | Passed | PROVISIONAL then FINAL; D-4 rebuilt, reconciliation and revision updated |

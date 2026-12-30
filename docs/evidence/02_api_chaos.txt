@@ -1,34 +1,92 @@
 
-=== chaos: 30% 429, 10% 5xx, for 8 minutes
+=== chaos: 30% 429, 10% 5xx, for 60 minutes
 {"enabled":true,"seed":7,"rate_429":0.3,"rate_5xx":0.1,"rate_slow":0.005,"slow_seconds":35.0,"rate_duplicate":0.02,"hard_limit_rps":5}
-Execution [orders-extractor-xwb57] has successfully completed
-Execution [orders-extractor-np7bq] has successfully completed
-Execution [orders-extractor-zbx5k] has successfully completed
-Execution [orders-extractor-pw75p] has successfully completed
-Execution [orders-extractor-xmkgz] has successfully completed
-Execution [orders-extractor-kv2z4] has successfully completed
-Execution [orders-extractor-cxpqh] has successfully completed
-Execution [orders-extractor-wgtjn] has successfully completed
-Execution [orders-extractor-ld6m7] has successfully completed
-Execution [orders-extractor-bnfnf] has successfully completed
+Execution [orders-extractor-62t8q] has successfully completed
+Execution [orders-extractor-p7gx6] has successfully completed
+Execution [orders-extractor-ccj2p] has successfully completed
+Execution [orders-extractor-f2v5q] has successfully completed
+Execution [orders-extractor-8m5t8] has successfully completed
+Execution [orders-extractor-whklk] has successfully completed
+Execution [orders-extractor-5cmbr] has successfully completed
+Execution [orders-extractor-4zrtd] has successfully completed
+Execution [orders-extractor-f9gwd] has successfully completed
+Execution [orders-extractor-c5sns] has successfully completed
+Execution [orders-extractor-fp565] has successfully completed
+Execution [orders-extractor-pnd7p] has successfully completed
+Execution [orders-extractor-q8t7w] has successfully completed
+Execution [orders-extractor-9dg8n] has successfully completed
+Execution [orders-extractor-fq6gx] has successfully completed
+Execution [orders-extractor-57ddd] has successfully completed
+Execution [orders-extractor-9zmq8] has successfully completed
+Execution [orders-extractor-554zp] has successfully completed
+Execution [orders-extractor-7ht2m] has successfully completed
+Execution [orders-extractor-szxfl] has successfully completed
+Execution [orders-extractor-r4xws] has successfully completed
+Execution [orders-extractor-2xw2z] has successfully completed
+Execution [orders-extractor-wbx28] has successfully completed
+Execution [orders-extractor-qv9mw] has successfully completed
+Execution [orders-extractor-cfvqs] has successfully completed
+Execution [orders-extractor-cl6xd] has successfully completed
+Execution [orders-extractor-dc7m6] has successfully completed
+Execution [orders-extractor-sw2lw] has successfully completed
+Execution [orders-extractor-dwskd] has successfully completed
+Execution [orders-extractor-4gn99] has successfully completed
+Execution [orders-extractor-qfbgg] has successfully completed
+Execution [orders-extractor-rt8r2] has successfully completed
+Execution [orders-extractor-z2zfl] has successfully completed
+Execution [orders-extractor-xjfhl] has successfully completed
+Execution [orders-extractor-6pwk5] has successfully completed
+Execution [orders-extractor-lkhnh] has successfully completed
+Execution [orders-extractor-qstzr] has successfully completed
+Execution [orders-extractor-z9smj] has successfully completed
+Execution [orders-extractor-gbjqd] has successfully completed
+Execution [orders-extractor-b6d5k] has successfully completed
+Execution [orders-extractor-fpd7v] has successfully completed
+Execution [orders-extractor-pzvnj] has successfully completed
+Execution [orders-extractor-59l69] has successfully completed
+Execution [orders-extractor-97dmd] has successfully completed
+Execution [orders-extractor-7pskd] has successfully completed
+Execution [orders-extractor-2wvsm] has successfully completed
+Execution [orders-extractor-g82rf] has successfully completed
+Execution [orders-extractor-7nwr6] has successfully completed
+Execution [orders-extractor-886qn] has successfully completed
+Execution [orders-extractor-ztlbs] has successfully completed
+Execution [orders-extractor-bwnf2] has successfully completed
+Execution [orders-extractor-2dpld] has successfully completed
+Execution [orders-extractor-9glnb] has successfully completed
+Execution [orders-extractor-mfgkl] has successfully completed
+Execution [orders-extractor-89b7r] has successfully completed
+Execution [orders-extractor-mt82t] has successfully completed
 
 === what the API did
-pages served (200)          : 169
-injected 429                : 82
-injected 5xx                : 24
+pages served (200)          : 965
+injected 429                : 493
+injected 5xx                : 168
 hard rate limit exceeded    : 0
 
-=== extraction runs published or failed cleanly
-07:13:29	window published	chaos-2026-11-10	30	12	1	
-07:13:14	window published	chaos-2026-11-09	25	7	1	
-07:12:11	window published	chaos-2026-11-07	30	10	3	
-07:11:55	window published	chaos-2026-11-08	22	4	1	
-07:09:56	window published	chaos-2026-11-06	34	13	3	
-07:09:10	window published	chaos-2026-11-05	26	3	6	
-07:08:12	window published	chaos-2026-11-03	30	9	4	
-07:08:01	window published	chaos-2026-11-04	27	9	1	
-07:06:49	window published	chaos-2026-11-02	29	9	3	
-07:06:38	window published	chaos-2026-11-01	22	6	1	
+=== extraction runs
+published                   : 58
+failed cleanly              : 0
+
+=== failed runs, if any
+
+
+=== last published runs (time, run, requests, 429s, 5xx)
+12:22:50	chaos-2026-11-04	39	17	5	
+12:22:38	chaos-2026-11-03	28	4	6	
+12:21:03	chaos-2026-11-28	28	7	4	
+12:20:56	chaos-2026-11-27	25	5	3	
+12:19:43	chaos-2026-11-26	28	10	1	
+12:19:28	chaos-2026-11-25	23	4	2	
+12:17:39	chaos-2026-11-24	27	7	2	
+12:17:06	chaos-2026-11-23	27	6	4	
+12:15:11	chaos-2026-11-22	37	16	3	
+12:14:14	chaos-2026-11-21	23	4	2	
+12:12:08	chaos-2026-11-20	27	6	3	
+12:11:31	chaos-2026-11-19	23	5	1	
+12:09:38	chaos-2026-11-18	34	11	5	
+12:08:57	chaos-2026-11-17	25	5	3	
+12:06:44	chaos-2026-11-16	33	12	4	
 
 === restoring default chaos
 {"enabled":true,"seed":7,"rate_429":0.1,"rate_5xx":0.03,"rate_slow":0.005,"slow_seconds":35.0,"rate_duplicate":0.02,"hard_limit_rps":5}

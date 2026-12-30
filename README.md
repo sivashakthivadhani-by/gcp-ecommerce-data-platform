@@ -63,7 +63,7 @@ Each scenario is one script in [scripts/scenarios](scripts/scenarios/); its outp
 | # | Scenario | Result | What the evidence shows |
 |---|---|---|---|
 | 1 | [Extractor killed after page 50, rerun](docs/evidence/01_kill_and_rerun.txt) | Passed | Nothing published by the killed run; rerun checksum equals a clean run (36,495 orders) |
-| 2 | [API chaos, 30% 429 and 10% 5xx](docs/evidence/02_api_chaos.txt) | Running (full hour) |  |
+| 2 | [API chaos, 30% 429 and 10% 5xx](docs/evidence/02_api_chaos.txt) | Passed | Full hour: 58 of 58 runs published, 493 injected 429s, 168 5xx, hard rate limit exceeded 0 times |
 | 3 | [14-day parallel backfill](docs/evidence/03_backfill.txt) | Passed | 0 orders lost, added or altered; 0 rate-limit rejections |
 | 4 | [20-day-old order refunded](docs/evidence/04_late_refund.txt) | Passed | Order, revenue and partition revision (2 to 3) corrected |
 | 5 | [Items file late, corrected file for D-4](docs/evidence/05_late_and_corrected_items.txt) | Passed | PROVISIONAL then FINAL; D-4 rebuilt, reconciliation and revision updated |
@@ -216,7 +216,7 @@ A budget with alerts at 25, 50, 90 and 100% is created by Terraform before anyth
 
 **Actual spend:** to be copied from the Billing console (Reports, this project), which the author of this repository has to read; it is not available through the tools used to build it.
 
-Measured usage for reference, as of 30 December about 10:40 UTC: 24 Dataproc batches using 10.9 DCU-hours in total (including the first load of all history and the failure drills), 20 Cloud Build builds, and one `e2-standard-4` VM running since 06:09 UTC.
+Measured usage for reference, as of 30 December about 12:30 UTC: 31 Dataproc batches using 13.5 DCU-hours in total (including the first load of all history and the failure drills), 27 Cloud Build builds, and one `e2-standard-4` VM running since 06:09 UTC.
 
 ## Repository layout
 
