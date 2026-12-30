@@ -200,6 +200,7 @@ with DAG(
     start_date=datetime(2026, 12, 30),
     catchup=False,
     max_active_runs=1,
+    max_active_tasks=4,  # the marts run in parallel, but not all at once on a small VM
     default_args=DEFAULT_ARGS,
     template_searchpath=["/opt/airflow/synced/sql"],
     tags=["processing"],

@@ -5,7 +5,10 @@ x-airflow: &airflow
   restart: always
   environment:
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__CORE__PARALLELISM: "12"
+    # Each task imports the Google providers; too many at once on 4 vCPUs time out.
+    AIRFLOW__CORE__PARALLELISM: "8"
+    AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT: "120"
+    AIRFLOW__CORE__DAG_FILE_PROCESSOR_TIMEOUT: "150"
     AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/synced/dags
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
