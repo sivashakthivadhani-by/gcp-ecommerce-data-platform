@@ -4,7 +4,8 @@ locals {
 
   counters = {
     pipeline_events = {
-      filter = local.events
+      # Skip the logging library's own diagnostic entries, which carry no event name.
+      filter = "${local.events} AND jsonPayload.event:*"
       label  = "event"
       value  = "EXTRACT(jsonPayload.event)"
     }

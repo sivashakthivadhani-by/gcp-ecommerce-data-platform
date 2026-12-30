@@ -41,6 +41,10 @@ Cropped to remove personal account details.
 
 ![Airflow process DAG](screenshots/airflow_process.png)
 
+**Monitoring dashboard**, last 12 hours (IST). The two bursts of `429` and `5xx` are the chaos runs of scenario 2; the very high freshness at the start is the first load of 60-day-old history. The pink series in the first chart is the logging library's own start-up entries, which the metric has excluded since this picture was taken.
+
+![Monitoring dashboard](screenshots/dashboard.png)
+
 **Billing summary** for 1 to 30 December.
 
 ![Billing summary](screenshots/billing.png)
