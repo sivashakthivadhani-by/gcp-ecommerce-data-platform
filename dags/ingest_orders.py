@@ -7,10 +7,11 @@ backfills fetch exactly the same range:
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
+from airflow.providers.google.cloud.hooks.bigquery import BigQueryHook
 from airflow.providers.google.cloud.operators.cloud_run import CloudRunExecuteJobOperator
-from airflow.sdk import DAG, Asset
+from airflow.sdk import DAG, Asset, Param, get_current_context, task
 from airflow.timetables.interval import CronDataIntervalTimetable
 
 from platform_common import DEFAULT_ARGS, PROJECT, REGION
@@ -51,3 +52,59 @@ with DAG(
         },
         outlets=[ORDERS_RAW],
     )
+
+
+@task
+def daily_windows() -> list[dict]:
+    """One extractor override per day of the requested range."""
+    params = get_current_context()["params"]
+    day, end = date.fromisoformat(params["from_date"]), date.fromisoformat(params["to_date"])
+    overrides = []
+    while day <= end:
+        env = {
+            "WINDOW_START": f"{day}T00:00:00Z",
+            "WINDOW_END": f"{day + timedelta(days=1)}T00:00:00Z",
+            "RUN_ID": f"backfill-{day}",
+            "PAGE_SIZE": "1000",
+            "FORCE": str(params["force"]).lower(),
+        }
+        overrides.append({"container_overrides": [{"env": [{"name": k, "value": v} for k, v in env.items()]}]})
+        day += timedelta(days=1)
+    return overrides
+
+
+@task(outlets=[ORDERS_RAW])
+def mark_for_processing() -> None:
+    """Re-extracted windows must be processed again even though their names are unchanged."""
+    params = get_current_context()["params"]
+    start, end = date.fromisoformat(params["from_date"]), date.fromisoformat(params["to_date"])
+    BigQueryHook(location=REGION).get_client(project_id=PROJECT).query(
+        f"DELETE FROM `{PROJECT}.ops.file_log` WHERE source = 'orders' "
+        f"AND SUBSTR(file, 15, 8) BETWEEN '{start:%Y%m%d}' AND '{end:%Y%m%d}'"
+    ).result()
+
+
+# airflow dags trigger backfill_orders --conf '{"from_date": "2026-12-01", "to_date": "2026-12-14"}'
+with DAG(
+    dag_id="backfill_orders",
+    schedule=None,
+    start_date=datetime(2026, 12, 30),
+    catchup=False,
+    max_active_runs=1,  # no overlapping backfills
+    default_args=DEFAULT_ARGS,
+    params={
+        "from_date": Param("2026-12-01", type="string", format="date"),
+        "to_date": Param("2026-12-14", type="string", format="date"),
+        "force": Param(True, type="boolean", description="Fetch again even if the window is published"),
+    },
+    tags=["ingestion", "orders", "backfill"],
+):
+    extracted = CloudRunExecuteJobOperator.partial(
+        task_id="extract",
+        project_id=PROJECT,
+        region=REGION,
+        job_name="orders-extractor",
+        pool="orders_api",  # 2 in parallel at 2 requests/s each
+        retries=3,
+    ).expand(overrides=daily_windows())
+    extracted >> mark_for_processing()

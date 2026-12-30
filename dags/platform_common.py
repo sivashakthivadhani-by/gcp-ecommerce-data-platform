@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 from datetime import timedelta
@@ -17,9 +18,10 @@ SPARK_SA = f"sa-spark@{PROJECT}.iam.gserviceaccount.com"
 SUBNET = f"data-platform-{REGION}"
 
 
-def safe_id(run_id: str, logical: str = "") -> str:
-    """A run id usable in Dataproc batch ids and BigQuery table names (lowercase, digits, dashes)."""
-    return re.sub(r"[^a-z0-9]+", "-", f"{logical}{run_id}".lower()).strip("-")[-55:].strip("-")
+def safe_id(run_id: str, prefix: str = "") -> str:
+    """Short id for Dataproc batches and BigQuery table names: <prefix><timestamp>-<hash>."""
+    stamp = re.sub(r"\D", "", run_id)[:14]
+    return f"{prefix}{stamp}-{hashlib.sha256(run_id.encode()).hexdigest()[:6]}"
 
 
 def emit_event(event: str, severity: str = "INFO", **fields) -> None:
