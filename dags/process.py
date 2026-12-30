@@ -228,7 +228,7 @@ with DAG(
                 "main_python_file_uri": f"gs://{SYSTEM}/spark/job.py",
                 "python_file_uris": [f"gs://{SYSTEM}/spark/{n}.py" for n in ("transforms", "contracts")],
                 "file_uris": [f"gs://{SYSTEM}/contracts/{n}.yaml" for n in ("orders", "order_items", "customers", "products", "fx_rates")],
-                "args": "{{ ti.xcom_pull(task_ids='plan')['args'] }}",
+                "args": planned["args"],  # a task output stays a list; a Jinja string would not
             },
             "runtime_config": {
                 "version": "2.2",
