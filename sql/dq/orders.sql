@@ -23,7 +23,9 @@ SELECT 'not_null_keys', 'blocking',
 UNION ALL
 SELECT 'range_order_total', 'blocking', COUNTIF(order_total < 0), 0 FROM orders
 UNION ALL
-SELECT 'referential_share_items_without_order', 'blocking',
+-- A warning, not a gate: items may legitimately arrive before the API returns the order.
+-- Such dates stay PROVISIONAL (see ops/partition_status.sql).
+SELECT 'referential_share_items_without_order', 'warning',
   SAFE_DIVIDE(COUNTIF(reconciliation_status = 'order_pending'), COUNT(*)), 0.02 FROM facts
 UNION ALL
 SELECT 'reconciliation_mismatch_share', 'blocking',

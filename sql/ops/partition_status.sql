@@ -15,6 +15,12 @@ USING (
     WHERE order_date IN (SELECT order_date FROM touched)
     GROUP BY order_date
   ),
+  unmatched AS (
+    SELECT order_date, SAFE_DIVIDE(COUNTIF(reconciliation_status = 'order_pending'), COUNT(*)) AS share
+    FROM `{{ params.project }}.curated.reconciliation`
+    WHERE order_date IN (SELECT order_date FROM touched)
+    GROUP BY order_date
+  ),
   items AS (
     SELECT business_date AS order_date FROM `{{ params.project }}.ops.file_log`
     WHERE source = 'order_items' GROUP BY business_date
@@ -28,12 +34,14 @@ USING (
       WHEN o.order_date >= CURRENT_DATE() THEN 'day still open'
       WHEN i.order_date IS NULL THEN 'items file not received'
       WHEN o.missing_fx > 0 THEN 'FX rate missing'
+      WHEN u.share > 0.01 THEN 'orders still missing for received items'
       WHEN f.blocking > 0 THEN 'quality checks failed'
     END AS provisional_reason,
     IF(f.blocking > 0, 'FAILED', 'PASSED') AS dq_result
   FROM orders o
   CROSS JOIN failed f
   LEFT JOIN items i USING (order_date)
+  LEFT JOIN unmatched u USING (order_date)
 ) s
 ON t.dataset = 'orders' AND t.partition_date = s.partition_date
 WHEN MATCHED THEN UPDATE SET
