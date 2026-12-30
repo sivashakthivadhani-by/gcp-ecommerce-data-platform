@@ -214,7 +214,9 @@ SQL: [sql/marts](sql/marts/), [sql/load](sql/load/), [sql/dq](sql/dq/), [sql/ops
 
 A budget with alerts at 25, 50, 90 and 100% is created by Terraform before anything else runs, and it ignores free-trial credits so that alerts fire on real consumption. The main costs are the Airflow VM (running continuously) and Dataproc batches.
 
-**Actual spend:** to be copied from the Billing console (Reports, this project), which the author of this repository has to read; it is not available through the tools used to build it.
+**Actual spend, 1 to 30 December 2026** (Billing console, read on 30 December): **₹1.02k gross, fully covered by free-trial credit, ₹0.00 payable**, against a budget of ₹4,000. Billing data can lag real usage by up to a day, and the platform is still running.
+
+![Billing summary](docs/evidence/screenshots/billing.png)
 
 Measured usage for reference, as of 30 December about 12:30 UTC: 31 Dataproc batches using 13.5 DCU-hours in total (including the first load of all history and the failure drills), 27 Cloud Build builds, and one `e2-standard-4` VM running since 06:09 UTC.
 

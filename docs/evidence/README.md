@@ -21,4 +21,14 @@ Captured on the running system on 30 December 2026. Each file is the output of t
 
 Also: [status_api.txt](status_api.txt), sample responses of the status API.
 
-Screenshots of the alert e-mail, the monitoring dashboard and the Airflow UI are not included in these text files.
+## Screenshots
+
+Cropped to remove personal account details.
+
+**Alert e-mail** received for the 5% malformed rows in [scenario 8](08_malformed_rows.txt); the run id matches the rejected file there.
+
+![Alert e-mail](screenshots/alert_email.png)
+
+**Billing summary** for 1 to 30 December.
+
+![Billing summary](screenshots/billing.png)
