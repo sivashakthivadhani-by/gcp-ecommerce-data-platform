@@ -1,0 +1,11 @@
+
+=== two extractions of the same window, started together
+Execution [orders-extractor-czj6b] has successfully completed
+twin-b	window published		16430
+twin-a	extraction failed	orders/window=20261110T000000_20261111T000000/_LOCK was taken by another run	
+
+=== two processing runs triggered together: the second waits (max_active_runs=1)
+run_id state
+manual__2026-12-30T08:08:12.520263+00:00 queued
+manual__2026-12-30T08:07:54.469994+00:00 queued
+asset_triggered__2026-12-30T08:01:34.743548+00:00_S9gzL7LI running

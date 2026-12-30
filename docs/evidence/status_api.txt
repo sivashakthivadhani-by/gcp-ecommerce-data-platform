@@ -1,0 +1,70 @@
+=== GET /v1/datasets/orders/partitions/2026-12-20
+{
+    "dataset": "orders",
+    "partition_date": "2026-12-20",
+    "status": "FINAL",
+    "provisional_reason": null,
+    "revision": 2,
+    "may_restate_until": "2027-01-19",
+    "last_refreshed_at": "2026-12-30T07:21:49.732512Z",
+    "row_count": 16700,
+    "data_quality": {
+        "result": "PASSED",
+        "checks": [
+            {
+                "check_name": "freshness_minutes",
+                "severity": "warning",
+                "observed": 19.0,
+                "threshold": 60.0,
+                "passed": true
+            },
+            {
+                "check_name": "not_null_keys",
+                "severity": "blocking",
+                "observed": 0.0,
+                "threshold": 0.0,
+                "passed": true
+            },
+            {
+                "check_name": "range_order_total",
+                "severity": "blocking",
+                "observed": 0.0,
+                "threshold": 0.0,
+                "passed": true
+            },
+            {
+                "check_name": "reconciliation_mismatch_share",
+                "severity": "blocking",
+                "observed": 0.0026022539207187327,
+                "threshold": 0.02,
+                "passed": true
+            },
+            {
+                "check_name": "referential_share_items_without_order",
+                "severity": "warning",
+                "observed": 0.0002894369233159722,
+                "threshold": 0.02,
+                "passed": true
+            },
+            {
+                "check_name": "uniqueness_order_id",
+                "severity": "blocking",
+                "observed": 0.0,
+                "threshold": 0.0,
+                "passed": true
+            },
+            {
+                "check_name": "volume_days_below_half_of_median",
+                "severity": "warning",
+                "observed": 0.0,
+                "threshold": 0.0,
+                "passed": true
+            }
+        ]
+    },
+    "pipeline_run_id": "p-20261230065207-cb97d4"
+}
+=== GET /v1/datasets/orders/freshness
+Expecting value: line 1 column 1 (char 0)
+=== without a token
+HTTP 403

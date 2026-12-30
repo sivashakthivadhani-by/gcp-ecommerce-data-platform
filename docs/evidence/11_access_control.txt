@@ -1,0 +1,23 @@
+
+=== analyst queries a mart
+ALLOWED, first row: ['116735']
+
+=== analyst queries the vault
+DENIED: Access Denied: Table project-c1d7083b-ce0b-45b7-b08:pii_vault.customer: User does not have permission to query table project-c1d7083b-ce0b-45b7-b08:pii_vault.customer, or perhaps it does not exist.
+
+=== analyst calls pii-lookup
+HTTP 403
+
+=== who may invoke pii-lookup
+roles/run.invoker	serviceAccount:sa-support@project-c1d7083b-ce0b-45b7-b08.iam.gserviceaccount.com
+
+=== support calls pii-lookup (synthetic data)
+{"customer_id":"CUST-10","request_id":"aaabf6edcc0d4fd2866ba52a7b56b2d1","name":"Anthony Gibson","email":"anthony.gibson.10@example.com","phone":"+1-555-0009","address":"10 Mathews Divide, Johnsonside"}  [HTTP 200]
+
+=== audit trail
++---------------------+-------------------------------------------------------------------+-------------+---------+
+|    requested_at     |                              caller                               | customer_id | outcome |
++---------------------+-------------------------------------------------------------------+-------------+---------+
+| 2026-12-30 07:33:32 | sa-support@project-c1d7083b-ce0b-45b7-b08.iam.gserviceaccount.com | CUST-10     | found   |
+| 2026-12-30 06:38:32 | sa-support@project-c1d7083b-ce0b-45b7-b08.iam.gserviceaccount.com | CUST-10     | found   |
++---------------------+-------------------------------------------------------------------+-------------+---------+
