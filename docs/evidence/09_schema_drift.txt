@@ -1,0 +1,22 @@
+
+=== additive change: loyalty_tier appears in customers
+Execution [file-generator-j84xr] has successfully completed
+
+=== waiting for the pipeline (ingest, Spark, SQL)
+process run drill-1798620412: success
++--------------+-----------+
+| loyalty_tier | customers |
++--------------+-----------+
+| NULL         |       167 |
+| bronze       |     67600 |
+| gold         |     67607 |
+| silver       |     67592 |
++--------------+-----------+
+
+=== breaking change: unit_price renamed to price in items
+Execution [file-generator-g72wl] has successfully completed
+08:54:34	error=source 'order_items': required column(s) unit_price missing; unexpected column(s) price;event=schema_breaking_change;file=order_items/dt=2026-12-18/rev=12300851/order_items.csv;source=order_items
+08:53:19	error=source 'order_items': required column(s) unit_price missing; unexpected column(s) price;event=schema_breaking_change;file=order_items/dt=2026-12-18/rev=12300851/order_items.csv;source=order_items
+
+=== the rejected file is marked and never reaches raw
+gs://project-c1d7083b-ce0b-45b7-b08-landing/order_items/dt=2026-12-18/rev=12300851/_REJECTED
