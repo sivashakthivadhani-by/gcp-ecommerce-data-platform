@@ -1,0 +1,9 @@
+.git/
+.claude/
+**/.terraform/
+**/*.tfstate*
+**/*.tfvars
+**/__pycache__/
+**/.pytest_cache/
+CLAUDE.md
+interview-notes.md

@@ -1,0 +1,22 @@
+source: customers
+owner: data-engineering
+producer: file-generator
+description: Full snapshot of customers. Grain is one row per customer per snapshot.
+format: csv
+frequency: daily
+cutoff: available at 01:00 UTC
+classification: restricted
+key: [customer_id]
+quarantine_threshold: 0.01
+columns:
+  - {name: customer_id, type: string, required: true}
+  - {name: name, type: string, required: true, pii: true}
+  - {name: email, type: string, required: true, pii: true}
+  - {name: phone, type: string, required: true, pii: true}
+  - {name: address, type: string, required: true, pii: true}
+  - {name: region, type: string, required: true, enum: [US, EU, UK, IN]}
+  - {name: segment, type: string, required: true, enum: [retail, wholesale, vip, marketplace]}
+  - {name: marketing_consent, type: string, required: true, enum: ["Y", "N"]}
+  - {name: updated_at, type: timestamp, required: true}
+  - {name: loyalty_tier, type: string, required: false, optional: true}
+dq_rules: [customer_id unique, region, segment and consent in the allowed set, volume within 20 percent of the previous snapshot]

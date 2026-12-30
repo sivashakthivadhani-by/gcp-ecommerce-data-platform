@@ -1,0 +1,18 @@
+source: order_items
+owner: data-engineering
+producer: file-generator
+description: Lines of the orders created on one day. Grain is one row per order line.
+format: csv
+frequency: daily, with corrected resends for D-1 to D-7
+cutoff: due 02:00 UTC, may be up to 6 hours late
+classification: internal
+key: [order_id, item_id]
+quarantine_threshold: 0.01
+columns:
+  - {name: order_id, type: string, required: true}
+  - {name: item_id, type: string, required: true}
+  - {name: product_id, type: string, required: true}
+  - {name: quantity, type: integer, required: true, min: 1}
+  - {name: unit_price, type: decimal, required: true, min: 0}
+  - {name: updated_at, type: timestamp, required: true}
+dq_rules: [(order_id, item_id) unique, quantity at least 1, price not negative, item totals reconcile to order_total]

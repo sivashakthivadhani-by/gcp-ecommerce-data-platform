@@ -1,0 +1,17 @@
+source: products
+owner: data-engineering
+producer: file-generator
+description: Full catalog snapshot. Grain is one row per product per snapshot.
+format: csv
+frequency: weekly, on Sunday
+cutoff: available at 01:00 UTC on Sunday
+classification: internal
+key: [product_id]
+quarantine_threshold: 0.01
+columns:
+  - {name: product_id, type: string, required: true}
+  - {name: product_name, type: string, required: true}
+  - {name: category, type: string, required: true}
+  - {name: list_price, type: decimal, required: true, min: 0}
+  - {name: updated_at, type: timestamp, required: true}
+dq_rules: [product_id unique, price not negative]

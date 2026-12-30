@@ -1,0 +1,15 @@
+source: fx_rates
+owner: data-engineering
+producer: file-generator
+description: Rates to USD for one day. Grain is one row per currency per day.
+format: json
+frequency: daily, occasionally missing
+cutoff: available at 01:00 UTC
+classification: internal
+key: [date, currency]
+quarantine_threshold: 0.0
+columns:
+  - {name: date, type: date, required: true}
+  - {name: currency, type: string, required: true, enum: [USD, EUR, GBP, INR]}
+  - {name: rate_to_usd, type: decimal, required: true, min: 0}
+dq_rules: [every currency present, rates positive, a missing day keeps the date PROVISIONAL]

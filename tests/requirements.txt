@@ -1,0 +1,11 @@
+pytest==9.2.0
+pyspark==3.5.6
+PyYAML==6.0.2
+setuptools
+numpy==2.2.6
+Faker==40.83.0
+fastapi==0.162.5
+pydantic==2.14.4
+httpx==0.29.0
+requests==2.34.2
+google-cloud-storage==3.18.2

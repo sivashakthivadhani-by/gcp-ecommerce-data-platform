@@ -1,0 +1,19 @@
+source: orders
+owner: data-engineering
+producer: orders-api
+description: Orders changed within an updated_at window. Grain is one row per order version.
+format: json
+frequency: every 30 minutes
+cutoff: data is at most 1 hour behind the source
+classification: internal
+key: [order_id]
+quarantine_threshold: 0.01
+columns:
+  - {name: order_id, type: string, required: true}
+  - {name: customer_id, type: string, required: true}
+  - {name: order_status, type: string, required: true, enum: [placed, completed, cancelled, refunded]}
+  - {name: order_total, type: decimal, required: true, min: 0}
+  - {name: currency, type: string, required: true, enum: [USD, EUR, GBP, INR]}
+  - {name: created_at, type: timestamp, required: true}
+  - {name: updated_at, type: timestamp, required: true}
+dq_rules: [order_id unique, totals not negative, status and currency in the allowed set, freshness under 60 minutes]
