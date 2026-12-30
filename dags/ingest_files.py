@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 
 from airflow.providers.google.cloud.hooks.gcs import GCSHook
 from airflow.providers.google.cloud.sensors.gcs import GCSObjectExistenceSensor
-from airflow.sdk import DAG, Asset, get_current_context, task
+from airflow.sdk import DAG, Asset, task
 from airflow.timetables.trigger import CronTriggerTimetable
 
 from contracts import BreakingSchemaChange, load_contract
@@ -60,8 +60,7 @@ def ingest_folder(folder: str) -> str | None:
 
 
 @task(retries=1, outlets=[FILES_RAW])
-def ingest(source: str, date_template: str) -> str | None:
-    day = get_current_context()["task"].render_template(date_template, get_current_context())
+def ingest(source: str, day: str) -> str | None:  # task arguments are rendered by Airflow
     return ingest_folder(f"{source}/dt={day}/rev=000")
 
 
@@ -86,7 +85,7 @@ YESTERDAY = "{{ (logical_date - macros.timedelta(days=1)) | ds }}"
 with DAG(
     dag_id="ingest_daily_files",
     schedule=CronTriggerTimetable("10 0 * * *", timezone="UTC"),
-    start_date=datetime(2026, 12, 31),
+    start_date=datetime(2026, 12, 30),
     catchup=False,
     max_active_runs=2,
     default_args=DEFAULT_ARGS,
@@ -101,7 +100,7 @@ with DAG(
 with DAG(
     dag_id="ingest_weekly_products",
     schedule=CronTriggerTimetable("15 0 * * 0", timezone="UTC"),
-    start_date=datetime(2026, 12, 31),
+    start_date=datetime(2026, 12, 30),
     catchup=False,
     default_args=DEFAULT_ARGS,
     tags=["ingestion", "files", "weekly"],

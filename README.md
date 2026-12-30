@@ -5,6 +5,7 @@ A data platform that ingests e-commerce data from an unreliable REST API and fro
 - [Analysis (PowerPoint)](docs/analysis.pptx)
 - [Runbook](docs/runbook.md)
 - [Data contracts](contracts/)
+- [Orders API specification](services/orders-api/openapi.json) (OpenAPI)
 - [Scenario evidence](docs/evidence/) and [scenario scripts](scripts/scenarios/)
 
 ## Architecture
@@ -192,6 +193,8 @@ SQL: [sql/marts](sql/marts/), [sql/load](sql/load/), [sql/dq](sql/dq/), [sql/ops
 
 ## Known limitations
 
+- Run ids are carried as columns into marts 1, 2 and 5. The other marts are traced to source runs through `curated` and Dataplex lineage.
+- A deployment from an empty project and `scripts/teardown.sh` have not been run end to end.
 - Loading 60 days of history takes longer than the 20-minute redeployment target, so the project is kept running for the review.
 - Airflow is a single VM with no failover.
 - Tokenization key rotation is documented but not automated.

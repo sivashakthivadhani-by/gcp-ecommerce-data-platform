@@ -154,7 +154,7 @@ class SqlFile(BigQueryInsertJobOperator):
                     "query": "{% set params = ti.xcom_pull(task_ids='plan')['params'] %}{% include '" + sql_file + "' %}",
                     "useLegacySql": False,
                 },
-                "labels": {"pipeline": "process"},
+                "labels": {"pipeline": "process", "run_id": "{{ ti.xcom_pull(task_ids='plan')['run_id'] }}"},
             },
             **kwargs,
         )
