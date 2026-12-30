@@ -5,6 +5,11 @@ locals {
     { for f in fileset("${path.module}/../contracts", "*.yaml") : "contracts/${f}" => "${path.module}/../contracts/${f}" },
     { for f in fileset("${path.module}/../sql", "**/*.sql") : "airflow/sql/${f}" => "${path.module}/../sql/${f}" },
     { for f in fileset("${path.module}/../dags", "**/*.{py,yaml,yml,txt}") : "airflow/dags/${f}" => "${path.module}/../dags/${f}" },
+    { for f in fileset("${path.module}/../contracts", "*.yaml") : "airflow/contracts/${f}" => "${path.module}/../contracts/${f}" },
+    {
+      "airflow/dags/contracts.py"   = "${path.module}/../spark/contracts.py" # one implementation for Spark and Airflow
+      "airflow/docker-compose.yaml" = "${path.module}/airflow/docker-compose.yaml"
+    },
   )
 }
 

@@ -1,0 +1,74 @@
+# Self-hosted Airflow 3 with LocalExecutor on one VM. Secrets and settings come from
+# /opt/airflow/.env, which the VM generates on first boot and which never leaves it.
+x-airflow: &airflow
+  image: apache/airflow:3.1.8-python3.12
+  restart: always
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "12"
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/synced/dags
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__CORE__FERNET_KEY: ${FERNET_KEY}
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api-server:8080/execution/
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/state/passwords.json
+    AIRFLOW__API__SECRET_KEY: ${SECRET_KEY}
+    AIRFLOW__API__BASE_URL: http://localhost:8080
+    AIRFLOW__API_AUTH__JWT_SECRET: ${JWT_SECRET}
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD}@postgres/airflow
+    AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: '{"conn_type": "google_cloud_platform", "extra": {"project": "${GCP_PROJECT}"}}'
+    GCP_PROJECT: ${GCP_PROJECT}
+    GCP_REGION: ${GCP_REGION}
+  volumes:
+    - /opt/airflow/synced:/opt/airflow/synced:ro
+    - /opt/airflow/logs:/opt/airflow/logs
+    - /opt/airflow/state:/opt/airflow/state
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 20
+
+  init:
+    <<: *airflow
+    restart: "no"
+    entrypoint: bash
+    command: -c "airflow db migrate && airflow pools set orders_api 2 'Parallel extractions against the Orders API'"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-server:
+    <<: *airflow
+    command: api-server
+    ports:
+      - "127.0.0.1:8080:8080" # reachable only through an IAP tunnel
+
+  scheduler:
+    <<: *airflow
+    command: scheduler
+
+  dag-processor:
+    <<: *airflow
+    command: dag-processor
+
+  triggerer:
+    <<: *airflow
+    command: triggerer
+
+volumes:
+  postgres:
