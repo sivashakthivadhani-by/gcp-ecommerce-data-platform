@@ -13,7 +13,7 @@ say "backfill $FROM to $TO"
 airflow_cli "dags trigger backfill_orders --conf '{\"from_date\":\"$FROM\",\"to_date\":\"$TO\"}'" >/dev/null
 for _ in $(seq 1 60); do
   sleep 30
-  state="$(airflow_cli "dags list-runs backfill_orders -o json" | python -c 'import json,sys; r=json.load(sys.stdin); print(sorted(r, key=lambda x: x["run_after"])[-1]["state"])')"
+  state="$(run_state backfill_orders)"
   [[ "$state" == success || "$state" == failed ]] && break
 done
 echo "backfill run: $state"

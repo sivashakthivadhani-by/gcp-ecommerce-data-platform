@@ -41,6 +41,21 @@ events() { # events <minutes> <jsonPayload filter>
     --freshness="${1}m" --limit 20 --format="value(timestamp.date('%H:%M:%S'),jsonPayload)" 2>/dev/null | cut -c1-400
 }
 
+run_state() { # run_state <dag> [run_id]  state of that run, or of the latest; "unknown" if unreadable
+  airflow_cli "dags list-runs $1 -o json" | python -c "
+import json, sys
+try:
+    runs = json.load(sys.stdin)
+    wanted = '${2:-}'
+    if wanted:
+        print(next((r['state'] for r in runs if r['run_id'] == wanted), 'queued'))
+    else:
+        print(max(runs, key=lambda r: r['run_after'])['state'])
+except (ValueError, KeyError):
+    print('unknown')  # a dropped SSH connection: ask again
+" | tr -d '\r' || echo unknown
+}
+
 wait_for_processing() { # ingest new files, then run `process` and wait for that particular run
   say "waiting for the pipeline (ingest, Spark, SQL)"
   airflow_cli "dags trigger ingest_new_files" >/dev/null || true
@@ -49,7 +64,7 @@ wait_for_processing() { # ingest new files, then run `process` and wait for that
   airflow_cli "dags trigger process --run-id $run" >/dev/null
   for _ in $(seq 1 60); do
     sleep 30
-    state="$(airflow_cli "dags list-runs process -o json" | python -c "import json,sys; print(next((x['state'] for x in json.load(sys.stdin) if x['run_id']=='$run'), 'queued'))" | tr -d '\r')"
+    state="$(run_state process "$run")"
     [[ "$state" == success || "$state" == failed ]] && break
   done
   echo "process run $run: $state"

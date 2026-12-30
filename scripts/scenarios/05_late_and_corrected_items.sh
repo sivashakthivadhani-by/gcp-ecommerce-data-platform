@@ -14,7 +14,12 @@ gcloud scheduler jobs pause file-generator-hourly --location "$REGION" --project
 trap 'gcloud scheduler jobs resume file-generator-hourly --location "$REGION" --project "$PROJECT" >/dev/null' EXIT
 gcloud storage rm -r "gs://$PROJECT-landing/order_items/dt=$DAY" "gs://$PROJECT-raw/order_items/dt=$DAY" >/dev/null 2>&1 || true
 airflow_cli "dags trigger replay --conf '{\"from_date\":\"$DAY\",\"to_date\":\"$DAY\",\"rebuild\":true}'" >/dev/null
-sleep 60
+for _ in $(seq 1 30); do
+  sleep 20
+  replay="$(run_state replay)"
+  [[ "$replay" == success || "$replay" == failed ]] && break
+done
+echo "replay run: $replay"
 wait_for_processing
 say "before: $DAY has no items file"; show
 
