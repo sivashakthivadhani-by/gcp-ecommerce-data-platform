@@ -72,9 +72,6 @@ def plan(airflow_run_id: str) -> dict:
     fx = pending.get("fx_rates", [])
     fx_dates = sorted({day for day, _ in fx})[:MAX_FX_DATES]
 
-    if not (windows or customers or products or item_dates or fx_dates):
-        raise AirflowSkipException("nothing new to process")
-
     run = safe_id(airflow_run_id, "p-")
     now = datetime.now(timezone.utc)
     inputs = [("orders", None, f"orders/{w}") for w in windows]
@@ -104,6 +101,12 @@ def plan(airflow_run_id: str) -> dict:
         "inputs": inputs,
         "params": {"project": PROJECT, "suffix": run.replace("-", "_"), "run_id": run, "run_date": now.date().isoformat()},
     }
+
+
+@task.short_circuit
+def has_work(plan_result: dict) -> bool:
+    """Skips the whole run when there is nothing new, whatever the downstream trigger rules."""
+    return bool(plan_result["inputs"])
 
 
 @task(retries=0)
@@ -269,7 +272,7 @@ with DAG(
     ]
     finished = report(planned)
 
-    planned >> ensure_tables >> spark >> summary >> gate >> load_fx >> load_customers >> load_products >> load_orders >> load_lines
+    has_work(planned) >> ensure_tables >> spark >> summary >> gate >> load_fx >> load_customers >> load_products >> load_orders >> load_lines
     load_lines >> recorded >> status >> finished
     recorded >> marts >> finished
     spark >> rejected
